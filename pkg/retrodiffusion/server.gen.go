@@ -520,7 +520,7 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 	}
 }
 
-// parseGetInferenceJobArgs reads the path and query parameters of GetInferenceJob from req.
+// parseGetInferenceJobArgs reads the parameters of GetInferenceJob from req.
 func parseGetInferenceJobArgs(req *http.Request) (taskID uuid.UUID, err error) {
 	{
 		v, err := uuid.Parse(req.PathValue("task_id"))
@@ -534,7 +534,7 @@ func parseGetInferenceJobArgs(req *http.Request) (taskID uuid.UUID, err error) {
 	return taskID, nil
 }
 
-// parseGetInferenceRequestArgs reads the path and query parameters of GetInferenceRequest from req.
+// parseGetInferenceRequestArgs reads the parameters of GetInferenceRequest from req.
 func parseGetInferenceRequestArgs(req *http.Request) (requestID uuid.UUID, err error) {
 	{
 		v, err := uuid.Parse(req.PathValue("request_id"))
@@ -548,7 +548,7 @@ func parseGetInferenceRequestArgs(req *http.Request) (requestID uuid.UUID, err e
 	return requestID, nil
 }
 
-// parseListAvailableStylesArgs reads the path and query parameters of ListAvailableStyles from req.
+// parseListAvailableStylesArgs reads the parameters of ListAvailableStyles from req.
 func parseListAvailableStylesArgs(req *http.Request) (params ListAvailableStylesParams, err error) {
 	query := req.URL.Query()
 

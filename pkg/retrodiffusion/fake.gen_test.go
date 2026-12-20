@@ -41,7 +41,7 @@ func TestFake_Unimplemented(t *testing.T) {
 	}
 
 	t.Run("CreateInference", func(t *testing.T) {
-		_, err := c.CreateInference(t.Context(), InferenceRequest{})
+		_, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation})
 		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
@@ -222,7 +222,7 @@ func TestFake_Answered(t *testing.T) {
 	}
 
 	t.Run("CreateInference", func(t *testing.T) {
-		if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err != nil {
+		if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -331,14 +331,14 @@ func TestFake_BadRequest(t *testing.T) {
 	})
 }
 
-// failing answers GetBalance with the error it holds.
+// failing answers GetInferenceJob with the error it holds.
 type failing struct {
 	UnimplementedService
 
 	err error
 }
 
-func (f failing) GetBalance(context.Context) (*CreditsResponse, error) {
+func (f failing) GetInferenceJob(context.Context, uuid.UUID) (*TaskStatus, error) {
 	return nil, f.err
 }
 
@@ -358,7 +358,7 @@ func TestFake_Errors(t *testing.T) {
 		RegisterService(failing{err: tc.err}, mux, "/v1")
 
 		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/inferences/credits", nil))
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/inferences/tasks/6344e926-01ed-4659-81e8-ea3174a9c351", nil))
 
 		if rec.Code != tc.want {
 			t.Errorf("%v: got %d, want %d", tc.err, rec.Code, tc.want)

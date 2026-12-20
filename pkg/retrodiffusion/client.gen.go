@@ -138,7 +138,7 @@ func (c *Client) CreateInference(ctx context.Context, body InferenceRequest) (*I
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -487,7 +487,7 @@ func (c *Client) CreateUserStyle(ctx context.Context, body CreateStyleRequest) (
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -599,7 +599,7 @@ func (c *Client) UpdateUserStyle(ctx context.Context, styleID PromptStyle, body 
 		req.Body, req.ContentLength = pr, -1
 		req.Header["Content-Type"] = []string{"application/json"}
 
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 		defer pr.Close()
 	}
 
@@ -710,7 +710,7 @@ func (c *Client) RunEditTool(ctx context.Context, toolID ToolID, body EditToolRe
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -777,7 +777,7 @@ func (c *Client) EstimateEditToolCost(ctx context.Context, toolID ToolID, body E
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -839,7 +839,7 @@ func (c *Client) FixPixelArtStandard(ctx context.Context, body PixelFixerRequest
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)
@@ -899,7 +899,7 @@ func (c *Client) FixPixelArtNeural(ctx context.Context, body PixelFixerRequest) 
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOpts)) }()
+	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
 	defer pr.Close()
 
 	rsp, ia, err := c.do(req)

@@ -36,7 +36,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, io.EOF) {
 				t.Fatalf("want: %v, got: %v", io.EOF, err)
@@ -56,7 +56,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -84,7 +84,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -109,7 +109,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if decErr, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -127,7 +127,7 @@ func TestClient_Error(t *testing.T) {
 			}
 
 			for range 2 {
-				if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err != nil {
+				if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err != nil {
 					t.Fatalf("debug mode decodes leniently: %v", err)
 				}
 			}
@@ -147,7 +147,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -172,7 +172,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want the *api.DecodingError", err)
@@ -192,7 +192,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -209,7 +209,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -222,7 +222,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -237,7 +237,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*Error](err); !ok {
 				t.Fatalf("got: %v, want the *Error decoded leniently", err)
@@ -261,7 +261,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -278,7 +278,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -291,7 +291,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -306,7 +306,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*APIError](err); !ok {
 				t.Fatalf("got: %v, want the *APIError decoded leniently", err)
@@ -330,7 +330,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if apiErr, ok := errors.AsType[*api.Error](err); !ok {
 				t.Fatalf("got: %T, want: *api.Error", err)
@@ -347,7 +347,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*api.DecodingError](err); !ok {
 				t.Fatalf("got: %T, want: *api.DecodingError", err)
@@ -360,7 +360,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if !errors.Is(err, api.ErrUnknownContentType) {
 				t.Fatalf("want: %v, got: %v", api.ErrUnknownContentType, err)
@@ -375,7 +375,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil {
 				t.Fatal("expected error")
 			} else if _, ok := errors.AsType[*APIError](err); !ok {
 				t.Fatalf("got: %v, want the *APIError decoded leniently", err)
@@ -394,7 +394,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -405,7 +405,7 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
 				t.Fatalf("got: %v, want an error naming the status", err)
 			}
 		})
@@ -507,7 +507,7 @@ func TestClient_Error(t *testing.T) {
 		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
-			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, TaskStatus{}, jsonOpts))), WithDebugFile(file))
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, TaskStatus{Status: TaskStatusStatusPending}, jsonOpts))), WithDebugFile(file))
 			if err != nil {
 				t.Fatal(err)
 			}

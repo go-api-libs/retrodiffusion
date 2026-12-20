@@ -12,6 +12,7 @@ import (
 	"uuid"
 
 	"github.com/MarkRosemaker/jsonutil"
+	"github.com/go-api-libs/api"
 )
 
 var jsonOpts = json.JoinOptions(
@@ -29,6 +30,15 @@ var jsonOpts = json.JoinOptions(
 // jsonOptsLenient is jsonOpts accepting members the specification does not know, as debug mode decodes once a strict
 // decoding failed.
 var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false))
+
+// jsonOptsRequest is jsonOpts for a request body.
+// It fails on a value of an enum the specification does not list, so that the API never sees one.
+var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(jsonutil.URLMarshal),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnix),
+	json.MarshalToFunc(api.KnownEnum[EditToolRequestDitherMode]),
+	json.MarshalToFunc(api.KnownEnum[PromptStyle]),
+)))
 
 // ListAvailableStylesParams holds the query parameters for ListAvailableStyles.
 type ListAvailableStylesParams struct {
