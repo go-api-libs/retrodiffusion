@@ -212,7 +212,7 @@ func (c *Client) CreateInference(ctx context.Context, body InferenceRequest) (*I
 	case http.StatusTooManyRequests, http.StatusInternalServerError:
 		// Rate limited
 		// Temporary failure (charges refunded)
-		return nil, fmt.Errorf("CreateInference: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -270,7 +270,7 @@ func (c *Client) GetInferenceJob(ctx context.Context, taskID uuid.UUID) (*TaskSt
 		}
 	case http.StatusNotFound:
 		// Task not found or not owned
-		return nil, fmt.Errorf("GetInferenceJob: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -321,7 +321,7 @@ func (c *Client) GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (
 		}
 	case http.StatusNotFound:
 		// Unknown, non-owned, or expired
-		return nil, fmt.Errorf("GetInferenceRequest: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -372,7 +372,7 @@ func (c *Client) GetBalance(ctx context.Context) (*CreditsResponse, error) {
 		}
 	case http.StatusForbidden:
 		// Invalid token
-		return nil, fmt.Errorf("GetBalance: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -746,7 +746,7 @@ func (c *Client) RunEditTool(ctx context.Context, toolID ToolID, body EditToolRe
 		// Semantically invalid or insufficient balance
 		// Unknown/disabled tool
 		// Schema mismatch
-		return nil, fmt.Errorf("RunEditTool: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -868,7 +868,7 @@ func (c *Client) FixPixelArtStandard(ctx context.Context, body PixelFixerRequest
 		// Request or output too large
 		// Invalid image
 		// Rate limit exceeded
-		return nil, fmt.Errorf("FixPixelArtStandard: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -928,7 +928,7 @@ func (c *Client) FixPixelArtNeural(ctx context.Context, body PixelFixerRequest) 
 		// Request or output too large
 		// Invalid image
 		// Rate limit exceeded
-		return nil, fmt.Errorf("FixPixelArtNeural: status %s", rsp.Status)
+		return nil, api.NewErrStatusCode(rsp)
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}

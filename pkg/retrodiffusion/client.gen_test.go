@@ -15,7 +15,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"uuid"
 
@@ -394,8 +393,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -405,8 +405,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); err == nil || !strings.Contains(err.Error(), "CreateInference: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.CreateInference(t.Context(), InferenceRequest{PromptStyle: PromptStyleRdAnimation8DirRotation}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusInternalServerError {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -573,8 +574,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetInferenceJob(t.Context(), uuid.Nil()); err == nil || !strings.Contains(err.Error(), "GetInferenceJob: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetInferenceJob(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -720,8 +722,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetInferenceRequest(t.Context(), uuid.Nil()); err == nil || !strings.Contains(err.Error(), "GetInferenceRequest: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetInferenceRequest(t.Context(), uuid.Nil()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -888,8 +891,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.GetBalance(t.Context()); err == nil || !strings.Contains(err.Error(), "GetBalance: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.GetBalance(t.Context()); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusForbidden {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -1967,8 +1971,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); err == nil || !strings.Contains(err.Error(), "RunEditTool: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusBadRequest {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -1978,8 +1983,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); err == nil || !strings.Contains(err.Error(), "RunEditTool: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusNotFound {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -1989,8 +1995,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); err == nil || !strings.Contains(err.Error(), "RunEditTool: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.RunEditTool(t.Context(), "", EditToolRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -2314,8 +2321,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtStandard: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusRequestEntityTooLarge {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -2325,8 +2333,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtStandard: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -2336,8 +2345,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtStandard: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtStandard(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
@@ -2504,8 +2514,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtNeural: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusRequestEntityTooLarge {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -2515,8 +2526,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtNeural: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusUnprocessableEntity {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 
@@ -2526,8 +2538,9 @@ func TestClient_Error(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); err == nil || !strings.Contains(err.Error(), "FixPixelArtNeural: status") {
-				t.Fatalf("got: %v, want an error naming the status", err)
+			var apiErr *api.Error
+			if _, err := c.FixPixelArtNeural(t.Context(), PixelFixerRequest{}); !errors.As(err, &apiErr) || apiErr.Response.StatusCode != http.StatusTooManyRequests {
+				t.Fatalf("got: %v, want an api.Error holding the response", err)
 			}
 		})
 	})
