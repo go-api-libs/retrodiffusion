@@ -10,7 +10,6 @@ import (
 	"encoding/json/v2"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -19,6 +18,7 @@ import (
 
 	"github.com/MarkRosemaker/cassette"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/send"
 )
 
 const defaultUserAgent = "Retro Diffusion API"
@@ -118,28 +118,25 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 //	POST /inferences
 func (c *Client) CreateInference(ctx context.Context, body InferenceRequest) (*Inference, error) {
 	u := c.baseURL.JoinPath("inferences")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -467,28 +464,25 @@ func (c *Client) ListAvailableStyles(ctx context.Context, params *ListAvailableS
 //	POST /styles
 func (c *Client) CreateUserStyle(ctx context.Context, body CreateStyleRequest) (*Style, error) {
 	u := c.baseURL.JoinPath("styles")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -595,12 +589,9 @@ func (c *Client) UpdateUserStyle(ctx context.Context, styleID PromptStyle, body 
 
 	// an optional body left out is sent as no body at all, not as JSON null
 	if body != nil {
-		pr, pw := io.Pipe()
-		req.Body, req.ContentLength = pr, -1
+		send.JSON(req, body, jsonOptsRequest)
 		req.Header["Content-Type"] = []string{"application/json"}
-
-		go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-		defer pr.Close()
+		defer req.Body.Close()
 	}
 
 	rsp, ia, err := c.do(req)
@@ -690,28 +681,25 @@ func (c *Client) ListEditTools(ctx context.Context) (ListEditToolsOkJSONResponse
 //	POST /edit/tools/{tool_id}
 func (c *Client) RunEditTool(ctx context.Context, toolID ToolID, body EditToolRequest) (*EditToolResponse, error) {
 	u := c.baseURL.JoinPath("edit", "tools", escapePathSegment(string(toolID)))
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -757,28 +745,25 @@ func (c *Client) RunEditTool(ctx context.Context, toolID ToolID, body EditToolRe
 //	POST /edit/tools/{tool_id}/estimate
 func (c *Client) EstimateEditToolCost(ctx context.Context, toolID ToolID, body EditToolRequest) (*EditToolEstimate, error) {
 	u := c.baseURL.JoinPath("edit", "tools", escapePathSegment(string(toolID)), "estimate")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -819,28 +804,25 @@ func (c *Client) EstimateEditToolCost(ctx context.Context, toolID ToolID, body E
 //	POST /pixel-fixer/standard
 func (c *Client) FixPixelArtStandard(ctx context.Context, body PixelFixerRequest) (*PixelFixerResponse, error) {
 	u := c.baseURL.JoinPath("pixel-fixer", "standard")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {
@@ -879,28 +861,25 @@ func (c *Client) FixPixelArtStandard(ctx context.Context, body PixelFixerRequest
 //	POST /pixel-fixer/neural
 func (c *Client) FixPixelArtNeural(ctx context.Context, body PixelFixerRequest) (*PixelFixerResponse, error) {
 	u := c.baseURL.JoinPath("pixel-fixer", "neural")
-	pr, pw := io.Pipe()
 	req := (&http.Request{
 		Header: http.Header{
 			"User-Agent":   []string{c.userAgent},
 			"Content-Type": []string{"application/json"},
 		},
-		Host:          u.Host,
-		Method:        http.MethodPost,
-		Proto:         "HTTP/1.1",
-		ProtoMajor:    1,
-		ProtoMinor:    1,
-		URL:           u,
-		Body:          pr,
-		ContentLength: -1,
+		Host:       u.Host,
+		Method:     http.MethodPost,
+		Proto:      "HTTP/1.1",
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		URL:        u,
 	}).WithContext(ctx)
 
 	if c.apiKey != "" {
 		req.Header.Set("X-RD-Token", c.apiKey)
 	}
 
-	go func() { pw.CloseWithError(json.MarshalWrite(pw, body, jsonOptsRequest)) }()
-	defer pr.Close()
+	send.JSON(req, body, jsonOptsRequest)
+	defer req.Body.Close()
 
 	rsp, ia, err := c.do(req)
 	if err != nil {

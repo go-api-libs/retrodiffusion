@@ -748,7 +748,7 @@
           },
           "credit_cost": {
             "type": "integer",
-            "example": 0
+            "example": 1
           },
           "output_images": {
             "type": "array",
