@@ -81,21 +81,21 @@ type CreateStyleRequest struct {
 
 // CreditsResponse defines a model
 type CreditsResponse struct {
-	Credits *float64 `json:"credits,omitzero"`
-	Balance *float64 `json:"balance,omitzero"`
+	Credits float64 `json:"credits,omitzero"`
+	Balance float64 `json:"balance,omitzero"`
 }
 
 // DeleteUserStyleOkJSONResponse defines a model
 type DeleteUserStyleOkJSONResponse struct {
-	Deleted *bool `json:"deleted,omitzero"`
+	Deleted bool `json:"deleted,omitzero"`
 }
 
 // EditToolEstimate defines a model
 type EditToolEstimate struct {
-	ToolID          ToolID   `json:"tool_id,omitzero"`
-	BalanceCost     *float64 `json:"balance_cost,omitzero"`
-	CreditCost      *float64 `json:"credit_cost,omitzero"`
-	EstimateSeconds *float64 `json:"estimate_seconds,omitzero"`
+	ToolID          ToolID  `json:"tool_id,omitzero"`
+	BalanceCost     float64 `json:"balance_cost,omitzero"`
+	CreditCost      float64 `json:"credit_cost,omitzero"`
+	EstimateSeconds float64 `json:"estimate_seconds,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -161,10 +161,10 @@ type EditToolResponse struct {
 	InferenceID      string   `json:"inference_id,omitzero"`
 	Base64Images     []string `json:"base64_images,omitzero"`
 	OutputURLs       []string `json:"output_urls,omitzero"`
-	BalanceCost      *float64 `json:"balance_cost,omitzero"`
-	CreditCost       *float64 `json:"credit_cost,omitzero"`
-	Charged          *bool    `json:"charged,omitzero"`
-	RemainingBalance *float64 `json:"remaining_balance,omitzero"`
+	BalanceCost      float64  `json:"balance_cost,omitzero"`
+	CreditCost       float64  `json:"credit_cost,omitzero"`
+	Charged          bool     `json:"charged,omitzero"`
+	RemainingBalance float64  `json:"remaining_balance,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -217,9 +217,9 @@ type Inference struct {
 	RemainingBalance     float64    `json:"remaining_balance"`
 	RequestID            uuid.UUID  `json:"request_id,omitzero"`
 	OutputsRetainedUntil time.Time  `json:"outputs_retained_until,omitzero"`
-	CreditCost           *int       `json:"credit_cost,omitzero"`
+	CreditCost           int        `json:"credit_cost,omitzero"`
 	OutputImages         []struct{} `json:"output_images,omitzero"`
-	RemainingCredits     *int       `json:"remaining_credits,omitzero"`
+	RemainingCredits     int        `json:"remaining_credits,omitzero"`
 }
 
 // InferenceRequest defines a model
@@ -433,7 +433,7 @@ func (e PromptStyle) Valid() bool {
 // StatusResponse defines a model
 type StatusResponse struct {
 	Status    map[string]string `json:"status,omitzero"`
-	UpdatedAt *int              `json:"updated_at,omitzero"`
+	UpdatedAt int               `json:"updated_at,omitzero"`
 }
 
 // Style defines a model
@@ -444,13 +444,13 @@ type Style struct {
 	Description             string      `json:"description,omitzero"`
 	RequiredModel           Model       `json:"required_model,omitzero"`
 	RequiredTab             Tab         `json:"required_tab,omitzero"`
-	MinWidth                *int        `json:"min_width,omitzero"`
-	MaxWidth                *int        `json:"max_width,omitzero"`
-	MinHeight               *int        `json:"min_height,omitzero"`
-	MaxHeight               *int        `json:"max_height,omitzero"`
-	MaxNumberOfImages       *int        `json:"max_number_of_images,omitzero"`
-	RequireInputImage       *bool       `json:"require_input_image,omitzero"`
-	SupportsReferenceImages *bool       `json:"supports_reference_images,omitzero"`
+	MinWidth                int         `json:"min_width,omitzero"`
+	MaxWidth                int         `json:"max_width,omitzero"`
+	MinHeight               int         `json:"min_height,omitzero"`
+	MaxHeight               int         `json:"max_height,omitzero"`
+	MaxNumberOfImages       int         `json:"max_number_of_images,omitzero"`
+	RequireInputImage       bool        `json:"require_input_image,omitzero"`
+	SupportsReferenceImages bool        `json:"supports_reference_images,omitzero"`
 	ExamplePrompt           string      `json:"example_prompt,omitzero"`
 	GroupID                 string      `json:"group_id,omitzero"`
 }
@@ -521,7 +521,7 @@ type TaskStatus struct {
 	Status TaskStatusStatus `json:"status"`
 	TaskID uuid.UUID        `json:"task_id"`
 	Result Inference        `json:"result,omitzero"`
-	Err    *TaskStatusError `json:"error,omitzero"`
+	Err    TaskStatusError  `json:"error,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -532,7 +532,7 @@ func (v *TaskStatus) unknownEnum() bool {
 
 // TaskStatusError defines a model
 type TaskStatusError struct {
-	StatusCode *int   `json:"status_code,omitzero"`
+	StatusCode int    `json:"status_code,omitzero"`
 	Detail     string `json:"detail,omitzero"`
 }
 
