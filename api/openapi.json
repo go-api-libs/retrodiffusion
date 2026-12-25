@@ -1466,6 +1466,7 @@
       "X-Rd-Token": {
         "name": "X-Rd-Token",
         "in": "header",
+        "description": "API key, starting with rdpk-. Create one at https://www.retrodiffusion.ai/app/devtools.",
         "required": true,
         "schema": {
           "type": "string"
@@ -1474,6 +1475,7 @@
       "model": {
         "name": "model",
         "in": "query",
+        "description": "Only the styles of this model. All models' styles where left out.",
         "schema": {
           "type": "string",
           "example": "rd_pro",
@@ -1483,6 +1485,7 @@
       "request_id": {
         "name": "request_id",
         "in": "path",
+        "description": "The id of a generation, kept for 24 hours.",
         "required": true,
         "schema": {
           "type": "string",
@@ -1492,6 +1495,7 @@
       "style_id": {
         "name": "style_id",
         "in": "path",
+        "description": "The user style's id: user__ then its name and id.",
         "required": true,
         "schema": {
           "$ref": "#/components/schemas/PromptStyle"
@@ -1500,6 +1504,7 @@
       "tab": {
         "name": "tab",
         "in": "query",
+        "description": "Only the styles of this tab of the website: image, animation, advanced animation or tileset. Every tab's where left out.",
         "schema": {
           "$ref": "#/components/schemas/Tab"
         }
@@ -1507,6 +1512,7 @@
       "task_id": {
         "name": "task_id",
         "in": "path",
+        "description": "The id of the async inference job, as starting it returned.",
         "required": true,
         "schema": {
           "type": "string",
@@ -1516,6 +1522,7 @@
       "tool_id": {
         "name": "tool_id",
         "in": "path",
+        "description": "Which canvas edit tool.",
         "required": true,
         "schema": {
           "$ref": "#/components/schemas/ToolID"
