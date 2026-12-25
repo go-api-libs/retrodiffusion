@@ -42,8 +42,10 @@ var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMa
 
 // ListAvailableStylesParams holds the query parameters for ListAvailableStyles.
 type ListAvailableStylesParams struct {
+	// Only the styles of this model. All models' styles where left out.
 	Model Model
-	Tab   Tab
+	// Only the styles of this tab of the website: image, animation, advanced animation or tileset. Every tab's where left out.
+	Tab Tab
 }
 
 // APIError defines a model
