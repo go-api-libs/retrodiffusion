@@ -2,43 +2,58 @@ package retrodiffusion
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
+	"uuid"
 )
 
+// Error is what the API says went wrong: its message, with the code and the request it was, or every message there is,
+// each with where in the request it is.
 func (e Error) Error() string {
-	return fmt.Sprintf("%s (code: %s, request ID: %s)", e.Detail.Message, e.Detail.Code, e.Detail.RequestID)
+	switch d := e.Detail; {
+	case d.ErrorWithCode != nil:
+		if d.ErrorWithCode.RequestID == uuid.Nil() {
+			return fmt.Sprintf("%s (code: %s)", d.ErrorWithCode.Message, d.ErrorWithCode.Code)
+		}
+
+		return fmt.Sprintf("%s (code: %s, request ID: %s)", d.ErrorWithCode.Message, d.ErrorWithCode.Code, d.ErrorWithCode.RequestID)
+	case len(d.ErrorsWithLocation) > 0:
+		msgs := make([]string, len(d.ErrorsWithLocation))
+		for i, l := range d.ErrorsWithLocation {
+			msgs[i] = l.message()
+		}
+
+		return strings.Join(msgs, "; ")
+	default:
+		return d.String
+	}
 }
 
-func (e APIError) Error() string {
+// message is the message after where it is, as "body.width: field required (value_error.missing)".
+func (e ErrorWithLocation) message() string {
 	b := &strings.Builder{}
 
-	for i, d := range e.Detail {
+	for i, loc := range e.Loc {
 		if i > 0 {
-			b.WriteString("; ")
+			b.WriteByte('.')
 		}
 
-		for j, loc := range d.Loc {
-			if j > 0 {
-				b.WriteByte('.')
-			}
-
-			b.WriteString(loc)
+		if loc.Int != nil {
+			b.WriteString(strconv.Itoa(*loc.Int))
+		} else {
+			b.WriteString(loc.String)
 		}
+	}
 
-		if len(d.Loc) > 0 {
-			b.WriteString(": ")
-		}
+	if len(e.Loc) > 0 {
+		b.WriteString(": ")
+	}
 
-		b.WriteString(d.Msg)
+	b.WriteString(e.Msg)
 
-		if d.Type != "" {
-			_, _ = fmt.Fprintf(b, " (%s)", d.Type)
-		}
+	if e.Type != "" {
+		fmt.Fprintf(b, " (%s)", e.Type)
 	}
 
 	return b.String()
 }
-
-// func (e Error) Error() string {
-// 	return fmt.Sprintf("%s: %s", e.Detail.Code, e.Detail.Message)
-// }

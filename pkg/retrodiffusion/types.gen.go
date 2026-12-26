@@ -5,7 +5,10 @@
 package retrodiffusion
 
 import (
+	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"errors"
+	"fmt"
 	"net/url"
 	"slices"
 	"time"
@@ -13,6 +16,7 @@ import (
 
 	"github.com/MarkRosemaker/jsonutil"
 	"github.com/go-api-libs/api"
+	"github.com/go-api-libs/api/union"
 )
 
 var jsonOpts = json.JoinOptions(
@@ -48,14 +52,6 @@ type ListAvailableStylesParams struct {
 	// Only the styles of this tab of the website: image, animation, advanced animation or tileset. Every tab's where left out.
 	Tab Tab
 }
-
-// APIError defines a model
-type APIError struct {
-	Detail APIErrorDetail `json:"detail,omitzero"`
-}
-
-// APIErrorDetail defines a model
-type APIErrorDetail []ErrorWithLocation
 
 // AsyncAccepted defines a model
 type AsyncAccepted struct {
@@ -224,35 +220,175 @@ func (v *EditToolResponse) unknownEnum() bool {
 
 // Error defines a model
 type Error struct {
-	Detail ErrorWithCode `json:"detail"`
+	// What went wrong: a code and a message, a list of messages, or a message alone.
+	Detail ErrorDetail `json:"detail"`
 }
 
-// ErrorDetail defines a model
+// What went wrong: a code and a message, a list of messages, or a message alone.
+// ErrorDetail is an untagged oneOf union: exactly one field is set after unmarshaling.
 type ErrorDetail struct {
-	Msg string `json:"msg,omitzero"`
+	String             string
+	ErrorWithCode      *ErrorWithCode
+	ErrorsWithLocation ErrorsWithLocation
 }
 
-// ErrorDetails defines a model
-type ErrorDetails []ErrorDetail
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
+func (v *ErrorDetail) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = ErrorDetail{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	opts := jsonOptsOf(dec)
+	strict := union.Strict(dec)
+
+	raw, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+
+	var matched int
+
+	// leniently, more than one may match, and the first does
+	if strict || matched == 0 {
+		var vv string
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.String = vv
+			matched++
+		}
+	}
+
+	// leniently, more than one may match, and the first does
+	if strict || matched == 0 {
+		// decoding checks neither the members the alternative requires nor those it pins to one value
+		required, nullable, pinned := []string{"code", "message"}, map[string]bool{}, map[string]string{}
+		if union.Fits(raw, required, nullable, pinned) {
+			var vv ErrorWithCode
+			if err := json.Unmarshal(raw, &vv, opts); err == nil {
+				v.ErrorWithCode = &vv
+				matched++
+			}
+		}
+	}
+
+	// leniently, more than one may match, and the first does
+	if strict || matched == 0 {
+		var vv ErrorsWithLocation
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.ErrorsWithLocation = vv
+			matched++
+		}
+	}
+
+	if matched != 1 {
+		return &json.SemanticError{Err: fmt.Errorf("matches %d of its alternatives, want exactly one", matched)}
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, or null
+// where none is set.
+func (v *ErrorDetail) MarshalJSONTo(enc *jsontext.Encoder) error {
+	switch {
+	case v.String != "":
+		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
+	case v.ErrorWithCode != nil:
+		return json.MarshalEncode(enc, v.ErrorWithCode, jsonOptsTo(enc))
+	case v.ErrorsWithLocation != nil:
+		return json.MarshalEncode(enc, v.ErrorsWithLocation, jsonOptsTo(enc))
+	}
+
+	return enc.WriteToken(jsontext.Null)
+}
 
 // ErrorWithCode defines a model
 type ErrorWithCode struct {
 	Code      string    `json:"code"`
 	Message   string    `json:"message"`
-	RequestID uuid.UUID `json:"request_id"`
+	RequestID uuid.UUID `json:"request_id,omitzero"`
 }
 
 // ErrorWithLocation defines a model
 type ErrorWithLocation struct {
-	Loc  []string `json:"loc"`
-	Msg  string   `json:"msg"`
-	Type string   `json:"type"`
+	// Where in the request it is, as body, reference_images and 0; not told of a balance too low.
+	Loc  ErrorWithLocationLocItems `json:"loc,omitzero"`
+	Msg  string                    `json:"msg"`
+	Type string                    `json:"type,omitzero"`
+	// What the value was held to.
+	Ctx map[string]JSONValue `json:"ctx,omitzero"`
+	// Any JSON value.
+	Input JSONValue `json:"input,omitzero"`
 }
 
-// Errors defines a model
-type Errors struct {
-	Detail ErrorDetails `json:"detail,omitzero"`
+// ErrorWithLocationLocItem defines a model
+// ErrorWithLocationLocItem is an untagged anyOf union: at least one field is set after unmarshaling.
+type ErrorWithLocationLocItem struct {
+	String string
+	Int    *int
 }
+
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
+func (v *ErrorWithLocationLocItem) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = ErrorWithLocationLocItem{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	opts := jsonOptsOf(dec)
+
+	raw, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+
+	var matched int
+
+	{
+		var vv string
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.String = vv
+			matched++
+		}
+	}
+
+	{
+		var vv int
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Int = &vv
+			matched++
+		}
+	}
+
+	if matched == 0 {
+		return &json.SemanticError{Err: errors.New("matches none of its alternatives")}
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, or null
+// where none is set.
+func (v *ErrorWithLocationLocItem) MarshalJSONTo(enc *jsontext.Encoder) error {
+	switch {
+	case v.String != "":
+		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
+	case v.Int != nil:
+		return json.MarshalEncode(enc, v.Int, jsonOptsTo(enc))
+	}
+
+	return enc.WriteToken(jsontext.Null)
+}
+
+// Where in the request it is, as body, reference_images and 0; not told of a balance too low.
+type ErrorWithLocationLocItems []ErrorWithLocationLocItem
+
+// ErrorsWithLocation defines a model
+type ErrorsWithLocation []ErrorWithLocation
 
 // FreeClaimExample defines a model
 type FreeClaimExample struct {
@@ -277,6 +413,12 @@ type Inference struct {
 	RemainingCredits     int        `json:"remaining_credits,omitzero"`
 	WouldUse             string     `json:"would_use,omitzero"`
 	BalanceCostIfBalance float64    `json:"balance_cost_if_balance,omitzero"`
+	// Of an asynchronous request: that it is accepted.
+	Status string `json:"status,omitzero"`
+	// Of an asynchronous request: the task to ask GetInferenceJob for.
+	TaskID uuid.UUID `json:"task_id,omitzero"`
+	// Of an asynchronous request: what to do next.
+	Message string `json:"message,omitzero"`
 }
 
 // InferenceRequest defines a model
@@ -329,6 +471,103 @@ type InferenceRequest struct {
 
 // InferenceRequestResult defines a model
 type InferenceRequestResult map[string]struct{}
+
+// Any JSON value.
+// JSONValue is an untagged anyOf union: at least one field is set after unmarshaling.
+type JSONValue struct {
+	String         string
+	Float64        *float64
+	Bool           *bool
+	MapOfJSONValue map[string]JSONValue
+	JSONValues     JSONValues
+}
+
+// UnmarshalJSONFrom implements [json.UnmarshalerFrom]. Null sets no alternative.
+func (v *JSONValue) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+	*v = JSONValue{}
+
+	if dec.PeekKind() == 'n' {
+		_, err := dec.ReadToken()
+		return err
+	}
+
+	opts := jsonOptsOf(dec)
+
+	raw, err := dec.ReadValue()
+	if err != nil {
+		return err
+	}
+
+	var matched int
+
+	{
+		var vv string
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.String = vv
+			matched++
+		}
+	}
+
+	{
+		var vv float64
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Float64 = &vv
+			matched++
+		}
+	}
+
+	{
+		var vv bool
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.Bool = &vv
+			matched++
+		}
+	}
+
+	{
+		var vv map[string]JSONValue
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.MapOfJSONValue = vv
+			matched++
+		}
+	}
+
+	{
+		var vv JSONValues
+		if err := json.Unmarshal(raw, &vv, opts); err == nil {
+			v.JSONValues = vv
+			matched++
+		}
+	}
+
+	if matched == 0 {
+		return &json.SemanticError{Err: errors.New("matches none of its alternatives")}
+	}
+
+	return nil
+}
+
+// MarshalJSONTo implements [json.MarshalerTo]. It emits the first non-nil variant, or null
+// where none is set.
+func (v *JSONValue) MarshalJSONTo(enc *jsontext.Encoder) error {
+	switch {
+	case v.String != "":
+		return json.MarshalEncode(enc, v.String, jsonOptsTo(enc))
+	case v.Float64 != nil:
+		return json.MarshalEncode(enc, v.Float64, jsonOptsTo(enc))
+	case v.Bool != nil:
+		return json.MarshalEncode(enc, v.Bool, jsonOptsTo(enc))
+	case v.MapOfJSONValue != nil:
+		return json.MarshalEncode(enc, v.MapOfJSONValue, jsonOptsTo(enc))
+	case v.JSONValues != nil:
+		return json.MarshalEncode(enc, v.JSONValues, jsonOptsTo(enc))
+	}
+
+	return enc.WriteToken(jsontext.Null)
+}
+
+// JSONValues defines a model
+type JSONValues []JSONValue
 
 // ListEditToolsOkJSONResponse defines a model
 type ListEditToolsOkJSONResponse []map[string]struct{}
@@ -517,12 +756,23 @@ const (
 	PromptStyleRdCoreInventoryItems                                            PromptStyle = "rd_core__inventory_items"
 	PromptStyleRdProMaterials                                                  PromptStyle = "rd_pro__materials"
 	PromptStyleRdProLayers                                                     PromptStyle = "rd_pro__layers"
+	PromptStyleRdFastDefault                                                   PromptStyle = "rd_fast__default"
+	PromptStyleRdFastSimple                                                    PromptStyle = "rd_fast__simple"
+	PromptStyleRdFastDetailed                                                  PromptStyle = "rd_fast__detailed"
+	PromptStyleRdFastRetro                                                     PromptStyle = "rd_fast__retro"
+	PromptStyleRdFastGameAsset                                                 PromptStyle = "rd_fast__game_asset"
+	PromptStyleRdFastPortrait                                                  PromptStyle = "rd_fast__portrait"
+	PromptStyleRdFastTexture                                                   PromptStyle = "rd_fast__texture"
+	PromptStyleRdFastUI                                                        PromptStyle = "rd_fast__ui"
+	PromptStyleRdFastItemSheet                                                 PromptStyle = "rd_fast__item_sheet"
+	PromptStyleRdFastCharacterTurnaround                                       PromptStyle = "rd_fast__character_turnaround"
+	PromptStyleRdFastNoStyle                                                   PromptStyle = "rd_fast__no_style"
 )
 
 // Valid indicates whether the value is a known member of the PromptStyle enum.
 func (e PromptStyle) Valid() bool {
 	switch e {
-	case PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux, PromptStyleRdLiteDefault, PromptStyleRdCoreDefault, PromptStyleRdCraftItem, PromptStyleRdCraftTexture, PromptStyleRdLitePainterly, PromptStyleRdCorePainterly, PromptStyleRdCraftBlock, PromptStyleRdLiteSimple, PromptStyleRdCoreSimple, PromptStyleRdLiteFantasy, PromptStyleRdCoreFantasy, PromptStyleRdCraftMob, PromptStyleRdLiteHorror, PromptStyleRdCoreHorror, PromptStyleRdCraftItemModel, PromptStyleRdCraftBlockModel, PromptStyleRdCoreScifi, PromptStyleRdLiteScifi, PromptStyleRdLiteIsometric, PromptStyleRdCoreIsometric, PromptStyleRdLiteTopdown, PromptStyleRdCoreTopdown, PromptStyleRdCorePlatformer, PromptStyleRdLitePlatformer, PromptStyleRdAdvancedAnimationRotate, PromptStyleRdLiteDungeonMap, PromptStyleRdCoreDungeonMap, PromptStyleRdLiteSpritesheet, PromptStyleRdCoreSpritesheet, PromptStyleRdCoreHexagonalTiles, PromptStyleRdLiteHexagonalTiles, PromptStyleRdLiteFpsWeapon, PromptStyleRdCoreFpsWeapon, PromptStyleRdCoreTypography, PromptStyleRdLiteTypography, PromptStyleRdLiteUIPanel, PromptStyleRdCoreUIPanel, PromptStyleRdCoreInventoryItems, PromptStyleRdProMaterials, PromptStyleRdProLayers:
+	case PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux, PromptStyleRdLiteDefault, PromptStyleRdCoreDefault, PromptStyleRdCraftItem, PromptStyleRdCraftTexture, PromptStyleRdLitePainterly, PromptStyleRdCorePainterly, PromptStyleRdCraftBlock, PromptStyleRdLiteSimple, PromptStyleRdCoreSimple, PromptStyleRdLiteFantasy, PromptStyleRdCoreFantasy, PromptStyleRdCraftMob, PromptStyleRdLiteHorror, PromptStyleRdCoreHorror, PromptStyleRdCraftItemModel, PromptStyleRdCraftBlockModel, PromptStyleRdCoreScifi, PromptStyleRdLiteScifi, PromptStyleRdLiteIsometric, PromptStyleRdCoreIsometric, PromptStyleRdLiteTopdown, PromptStyleRdCoreTopdown, PromptStyleRdCorePlatformer, PromptStyleRdLitePlatformer, PromptStyleRdAdvancedAnimationRotate, PromptStyleRdLiteDungeonMap, PromptStyleRdCoreDungeonMap, PromptStyleRdLiteSpritesheet, PromptStyleRdCoreSpritesheet, PromptStyleRdCoreHexagonalTiles, PromptStyleRdLiteHexagonalTiles, PromptStyleRdLiteFpsWeapon, PromptStyleRdCoreFpsWeapon, PromptStyleRdCoreTypography, PromptStyleRdLiteTypography, PromptStyleRdLiteUIPanel, PromptStyleRdCoreUIPanel, PromptStyleRdCoreInventoryItems, PromptStyleRdProMaterials, PromptStyleRdProLayers, PromptStyleRdFastDefault, PromptStyleRdFastSimple, PromptStyleRdFastDetailed, PromptStyleRdFastRetro, PromptStyleRdFastGameAsset, PromptStyleRdFastPortrait, PromptStyleRdFastTexture, PromptStyleRdFastUI, PromptStyleRdFastItemSheet, PromptStyleRdFastCharacterTurnaround, PromptStyleRdFastNoStyle:
 		return true
 	default:
 		return false
@@ -685,4 +935,36 @@ func (e ToolID) Valid() bool {
 	default:
 		return false
 	}
+}
+
+// What to change of a style; what is left out stays.
+type UpdateStyleRequest struct {
+	Name             string   `json:"name,omitzero"`
+	Description      string   `json:"description,omitzero"`
+	StyleIcon        string   `json:"style_icon,omitzero"`
+	ReferenceImages  []string `json:"reference_images,omitzero"`
+	ReferenceCaption string   `json:"reference_caption,omitzero"`
+	ApplyPromptFixer *bool    `json:"apply_prompt_fixer,omitzero"`
+	LlmInstructions  string   `json:"llm_instructions,omitzero"`
+	// Must contain the token {prompt}
+	UserPromptTemplate string `json:"user_prompt_template,omitzero"`
+	ForcePalette       *bool  `json:"force_palette,omitzero"`
+	ForceBgRemoval     *bool  `json:"force_bg_removal,omitzero"`
+	MinWidth           int    `json:"min_width,omitzero"`
+	MinHeight          int    `json:"min_height,omitzero"`
+}
+
+// jsonOptsOf is jsonOpts, or jsonOptsLenient where dec accepts members the specification does not know.
+func jsonOptsOf(dec *jsontext.Decoder) json.Options {
+	if union.Strict(dec) {
+		return jsonOpts
+	}
+
+	return jsonOptsLenient
+}
+
+// jsonOptsTo is jsonOpts with the options enc was given beside them, such as the marshalers that leave out what a
+// request or a response does not carry, so that what a type encodes itself passes them on.
+func jsonOptsTo(enc *jsontext.Encoder) json.Options {
+	return json.JoinOptions(jsonOpts, enc.Options())
 }

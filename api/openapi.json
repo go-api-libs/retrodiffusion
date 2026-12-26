@@ -351,28 +351,6 @@
   },
   "components": {
     "schemas": {
-      "APIError": {
-        "type": "object",
-        "anyOf": [
-          {
-            "$ref": "#/components/schemas/Error"
-          },
-          {
-            "$ref": "#/components/schemas/Errors"
-          }
-        ],
-        "properties": {
-          "detail": {
-            "$ref": "#/components/schemas/APIErrorDetail"
-          }
-        }
-      },
-      "APIErrorDetail": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/ErrorWithLocation"
-        }
-      },
       "AsyncAccepted": {
         "type": "object",
         "properties": {
@@ -770,7 +748,7 @@
         "type": "object",
         "properties": {
           "detail": {
-            "$ref": "#/components/schemas/ErrorWithCode"
+            "$ref": "#/components/schemas/ErrorDetail"
           }
         },
         "required": [
@@ -778,18 +756,18 @@
         ]
       },
       "ErrorDetail": {
-        "type": "object",
-        "properties": {
-          "msg": {
+        "description": "What went wrong: a code and a message, a list of messages, or a message alone.",
+        "oneOf": [
+          {
             "type": "string"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorWithCode"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorsWithLocation"
           }
-        }
-      },
-      "ErrorDetails": {
-        "type": "array",
-        "items": {
-          "$ref": "#/components/schemas/ErrorDetail"
-        }
+        ]
       },
       "ErrorWithCode": {
         "type": "object",
@@ -810,19 +788,14 @@
         },
         "required": [
           "code",
-          "message",
-          "request_id"
+          "message"
         ]
       },
       "ErrorWithLocation": {
         "type": "object",
         "properties": {
           "loc": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "example": "body"
-            }
+            "$ref": "#/components/schemas/ErrorWithLocationLocItems"
           },
           "msg": {
             "type": "string",
@@ -831,20 +804,43 @@
           "type": {
             "type": "string",
             "example": "value_error.missing"
+          },
+          "ctx": {
+            "description": "What the value was held to.",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/JSONValue"
           }
         },
         "required": [
-          "loc",
-          "msg",
-          "type"
+          "msg"
         ]
       },
-      "Errors": {
-        "type": "object",
-        "properties": {
-          "detail": {
-            "$ref": "#/components/schemas/ErrorDetails"
+      "ErrorWithLocationLocItem": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "integer"
           }
+        ]
+      },
+      "ErrorWithLocationLocItems": {
+        "description": "Where in the request it is, as body, reference_images and 0; not told of a balance too low.",
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ErrorWithLocationLocItem"
+        }
+      },
+      "ErrorsWithLocation": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ErrorWithLocation"
         }
       },
       "FreeClaimExample": {
@@ -933,6 +929,19 @@
             "type": "number",
             "format": "double",
             "example": 0.1
+          },
+          "status": {
+            "description": "Of an asynchronous request: that it is accepted.",
+            "type": "string"
+          },
+          "task_id": {
+            "description": "Of an asynchronous request: the task to ask GetInferenceJob for.",
+            "type": "string",
+            "format": "uuid"
+          },
+          "message": {
+            "description": "Of an asynchronous request: what to do next.",
+            "type": "string"
           }
         },
         "required": [
@@ -1075,6 +1084,36 @@
         "type": "object",
         "additionalProperties": {
           "type": "object"
+        }
+      },
+      "JSONValue": {
+        "title": "JSONValue",
+        "description": "Any JSON value.",
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          },
+          {
+            "$ref": "#/components/schemas/JSONValues"
+          }
+        ]
+      },
+      "JSONValues": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/JSONValue"
         }
       },
       "ListEditToolsOkJSONResponse": {
@@ -1278,7 +1317,18 @@
           "rd_core__ui_panel",
           "rd_core__inventory_items",
           "rd_pro__materials",
-          "rd_pro__layers"
+          "rd_pro__layers",
+          "rd_fast__default",
+          "rd_fast__simple",
+          "rd_fast__detailed",
+          "rd_fast__retro",
+          "rd_fast__game_asset",
+          "rd_fast__portrait",
+          "rd_fast__texture",
+          "rd_fast__ui",
+          "rd_fast__item_sheet",
+          "rd_fast__character_turnaround",
+          "rd_fast__no_style"
         ],
         "example": "rd_animation__8_dir_rotation"
       },
@@ -1472,6 +1522,58 @@
           "pixel_correction",
           "rotate"
         ]
+      },
+      "UpdateStyleRequest": {
+        "description": "What to change of a style; what is left out stays.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "style_icon": {
+            "type": "string"
+          },
+          "reference_images": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reference_caption": {
+            "type": "string"
+          },
+          "apply_prompt_fixer": {
+            "type": "boolean",
+            "default": true
+          },
+          "llm_instructions": {
+            "type": "string"
+          },
+          "user_prompt_template": {
+            "description": "Must contain the token {prompt}",
+            "type": "string"
+          },
+          "force_palette": {
+            "type": "boolean"
+          },
+          "force_bg_removal": {
+            "type": "boolean"
+          },
+          "min_width": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 256
+          },
+          "min_height": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 256
+          }
+        }
       }
     },
     "responses": {
@@ -1536,10 +1638,24 @@
         }
       },
       "FixPixelArtNeuralTooManyRequestsResponse": {
-        "description": "Rate limit exceeded"
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "FixPixelArtNeuralUnprocessableEntityResponse": {
-        "description": "Invalid image"
+        "description": "Invalid image",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "FixPixelArtStandardOkResponse": {
         "description": "Fixed image",
@@ -1555,13 +1671,34 @@
         "description": "Request or output too large"
       },
       "FixPixelArtStandardTooManyRequestsResponse": {
-        "description": "Rate limit exceeded"
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "FixPixelArtStandardUnprocessableEntityResponse": {
-        "description": "Invalid image"
+        "description": "Invalid image",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "Forbidden": {
-        "description": "Invalid token"
+        "description": "Invalid token",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "GetServiceStatusOkResponse": {
         "description": "Per-model status",
@@ -1607,13 +1744,34 @@
         }
       },
       "NotFound": {
-        "description": "Unknown, non-owned, or expired"
+        "description": "Unknown, non-owned, or expired",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "RunEditToolBadRequestResponse": {
-        "description": "Semantically invalid or insufficient balance"
+        "description": "Semantically invalid or insufficient balance",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "RunEditToolNotFoundResponse": {
-        "description": "Unknown/disabled tool"
+        "description": "Unknown/disabled tool",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "RunEditToolOkResponse": {
         "description": "Tool result",
@@ -1626,7 +1784,14 @@
         }
       },
       "RunEditToolUnprocessableEntityResponse": {
-        "description": "Schema mismatch"
+        "description": "Schema mismatch",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "Style": {
         "description": "Style created",
@@ -1649,7 +1814,14 @@
         }
       },
       "TaskNotFound": {
-        "description": "Task not found or not owned"
+        "description": "Task not found or not owned",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "TaskStatus": {
         "description": "Task status",
@@ -1665,14 +1837,21 @@
         "description": "Request or output too large"
       },
       "TooManyRequests": {
-        "description": "Rate limited"
+        "description": "Rate limited",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
       },
       "Unauthorized": {
         "description": "Missing/invalid X-RD-Token",
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/APIError"
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -1682,7 +1861,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/APIError"
+              "$ref": "#/components/schemas/Error"
             }
           }
         }
@@ -1830,7 +2009,7 @@
         "content": {
           "application/json": {
             "schema": {
-              "$ref": "#/components/schemas/CreateStyleRequest"
+              "$ref": "#/components/schemas/UpdateStyleRequest"
             }
           }
         }
