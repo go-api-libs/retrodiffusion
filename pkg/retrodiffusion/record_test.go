@@ -3,17 +3,33 @@
 package retrodiffusion
 
 import (
+	"bytes"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"io"
 	"net/http"
 	"os"
 	"slices"
 	"strings"
 	"testing"
+	"uuid"
 
 	"github.com/MarkRosemaker/cassette"
 )
 
-// recordings is the file the calls are recorded to, from this package's directory.
-const recordings = "../../api/interactions.json"
+const (
+	// recordings is the file the calls are recorded to, from this package's directory.
+	recordings = "../../api/interactions.json"
+	// requestIDEnv names the variable that holds the id of a request of the key's account, read again where it is set.
+	requestIDEnv = "RETRO_DIFFUSION_REQUEST_ID"
+	// prompt is what the price is asked for, and what the request read again is recorded as having asked for.
+	prompt = "a harbour at dawn"
+	// outputURL is recorded in place of every link, since a link to a picture is signed for the account.
+	outputURL = "https://example.com/output.png"
+)
+
+// madeUpRequest is the id the request read again is recorded under, in place of its own.
+var madeUpRequest = uuid.MustParse("01234567-89ab-4cde-8f01-23456789abcd")
 
 // TestRecord makes the calls that cost nothing and records them, see AGENTS/recording.md. It is run by make record,
 // with the key in RETRO_DIFFUSION_API_KEY: those calls are recorded afresh, and a picture once paid for stays.
@@ -43,7 +59,7 @@ func TestRecord(t *testing.T) {
 
 	// what a wide picture by RD Core would take, which draws nothing
 	if _, err := c.CreateInference(ctx, InferenceRequest{
-		Prompt:      "a harbour at dawn",
+		Prompt:      prompt,
 		PromptStyle: "rd_core__default",
 		Width:       512,
 		Height:      384,
@@ -52,10 +68,34 @@ func TestRecord(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
+
+	id := os.Getenv(requestIDEnv)
+	if id == "" {
+		t.Logf("%s is not set: the request read again is left as it was recorded", requestIDEnv)
+		return
+	}
+
+	own, err := uuid.Parse(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// the client asks for the made-up request and is answered scrubbed, so nothing of the account's is ever recorded
+	c, err = NewClient(WithRecording, WithDebugFile(recordings), WithHTTPClient(&http.Client{Transport: scrubbed{own}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// a request read again, with a fresh link to each of its outputs
+	if got, err := c.GetInferenceRequest(ctx, madeUpRequest); err != nil {
+		t.Fatal(err)
+	} else if len(got.Outputs) == 0 {
+		t.Error("the request has no outputs, and an empty list says nothing of what one holds: read one not a day old")
+	}
 }
 
 // forgetFree removes the recordings of the calls TestRecord makes, so that each is in the file once, as this run
-// answered it: every call that is not a picture drawn.
+// answered it: every call that is not a picture drawn, but for the request read again where this run reads none.
 func forgetFree(t *testing.T) {
 	t.Helper()
 
@@ -65,10 +105,147 @@ func forgetFree(t *testing.T) {
 	}
 
 	kept := slices.DeleteFunc(ias, func(ia *cassette.Interaction) bool {
-		return ia.Request.Method == http.MethodGet || strings.Contains(string(ia.Request.Body), `"check_cost":true`)
+		if strings.Contains(ia.Request.URL.Path, "/inferences/requests/") {
+			return os.Getenv(requestIDEnv) != ""
+		}
+
+		return ia.Request.Method == http.MethodGet || asksPrice(ia.Request.Body)
 	})
 
 	if err := kept.WriteFile(recordings); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// asksPrice reports whether body, a request for a picture, only asks what it would take.
+func asksPrice(body []byte) bool {
+	var req struct {
+		CheckCost bool `json:"check_cost"`
+	}
+
+	return json.Unmarshal(body, &req) == nil && req.CheckCost
+}
+
+// scrubbed sends a request for madeUpRequest as one for own, and answers with nothing of the account's: no header but
+// the content type, and the body as scrub leaves it. A client recording through it never holds what must not be kept.
+type scrubbed struct{ own uuid.UUID }
+
+func (s scrubbed) RoundTrip(req *http.Request) (*http.Response, error) {
+	sent := req.Clone(req.Context())
+	sent.URL.Path = strings.ReplaceAll(req.URL.Path, madeUpRequest.String(), s.own.String())
+
+	rsp, err := http.DefaultTransport.RoundTrip(sent)
+	if err != nil {
+		return nil, err
+	}
+	defer rsp.Body.Close()
+
+	body, err := io.ReadAll(rsp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	if body, err = scrub(body, s.own); err != nil {
+		return nil, err
+	}
+
+	return &http.Response{
+		Status: rsp.Status, StatusCode: rsp.StatusCode, Proto: rsp.Proto, ProtoMajor: rsp.ProtoMajor, ProtoMinor: rsp.ProtoMinor,
+		Header: http.Header{"Content-Type": {rsp.Header.Get("Content-Type")}},
+		Body:   io.NopCloser(bytes.NewReader(body)), ContentLength: int64(len(body)), Request: req,
+	}, nil
+}
+
+// scrub is body, JSON, with what is the account's replaced, each by the same value on every run: the prompt, the start
+// and the number of the key, every link, and the id own by madeUpRequest. A body that is no JSON is an error.
+func scrub(body []byte, own uuid.UUID) ([]byte, error) {
+	out := &bytes.Buffer{}
+	if err := scrubValue(jsontext.NewDecoder(bytes.NewReader(body)), jsontext.NewEncoder(out), "", own); err != nil {
+		return nil, err
+	}
+
+	return bytes.TrimSpace(out.Bytes()), nil
+}
+
+// scrubValue writes the next value of dec to enc, scrubbed: key is the member that holds it, or that holds its array.
+func scrubValue(dec *jsontext.Decoder, enc *jsontext.Encoder, key string, own uuid.UUID) error {
+	tok, err := dec.ReadToken()
+	if err != nil {
+		return err
+	}
+
+	switch tok.Kind() {
+	case jsontext.KindBeginObject, jsontext.KindBeginArray:
+		if err := enc.WriteToken(tok); err != nil {
+			return err
+		}
+
+		for dec.PeekKind() != jsontext.KindEndObject && dec.PeekKind() != jsontext.KindEndArray {
+			if tok.Kind() == jsontext.KindBeginObject {
+				name, err := dec.ReadToken()
+				if err != nil {
+					return err
+				}
+
+				if err := enc.WriteToken(name); err != nil {
+					return err
+				}
+
+				key = name.String()
+			}
+
+			if err := scrubValue(dec, enc, key, own); err != nil {
+				return err
+			}
+		}
+
+		if tok, err = dec.ReadToken(); err != nil { // the closing bracket, or why there is none
+			return err
+		}
+	case jsontext.KindString:
+		switch s := tok.String(); {
+		case key == "prompt":
+			tok = jsontext.String(prompt)
+		case key == "token_prefix":
+			tok = jsontext.String(strings.Repeat("*", len(s)))
+		case key == "url", key == "output_urls", strings.Contains(s, "://"):
+			tok = jsontext.String(outputURL)
+		default:
+			tok = jsontext.String(strings.ReplaceAll(s, own.String(), madeUpRequest.String()))
+		}
+	case jsontext.KindNumber:
+		if key == "token_id" {
+			tok = jsontext.Int(0)
+		}
+	default: // true, false or null, which say nothing of the account
+	}
+
+	return enc.WriteToken(tok)
+}
+
+// What is the account's never leaves scrub, wherever in the answer it is, and the rest leaves it as it came.
+func TestScrub(t *testing.T) {
+	t.Parallel()
+
+	own := uuid.MustParse("5c0ffee5-0000-4000-8000-000000000000")
+
+	got, err := scrub([]byte(`{"request_id": "`+own.String()+`", "status": "succeeded", "token_id": 27, "token_prefix": "abcd-1234",
+		"request": {"prompt": "what nobody is to read", "width": 512, "tile_x": false, "seed": null}, "balance_cost": 0.1,
+		"output_urls": ["https://bucket.example.org/`+own.String()+`.png?signature=5ec2e7"],
+		"outputs": [{"position": 0, "url": "https://bucket.example.org/0.png?signature=5ec2e7", "url_expires_at": 1798303798}]}`), own)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const want = `{"request_id":"01234567-89ab-4cde-8f01-23456789abcd","status":"succeeded","token_id":0,"token_prefix":"*********",` +
+		`"request":{"prompt":"a harbour at dawn","width":512,"tile_x":false,"seed":null},"balance_cost":0.1,` +
+		`"output_urls":["https://example.com/output.png"],` +
+		`"outputs":[{"position":0,"url":"https://example.com/output.png","url_expires_at":1798303798}]}`
+	if string(got) != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+
+	if _, err := scrub([]byte(`<html>`+own.String()), own); err == nil {
+		t.Error("a body that is no JSON was let through")
 	}
 }

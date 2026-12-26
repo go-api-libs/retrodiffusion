@@ -13,9 +13,13 @@ Work not yet done in this module.
   no plan to end it.
 - **Low-poly 3D models**, asynchronous edits and assistant sessions, which
   the documentation has and the client does not.
-- **Record the free calls that never were.** `ListEditTools` and
-  `GetInferenceRequest` decode into empty objects, so outside debug mode any
-  answer with content fails. `make record` could list the tools and ask for
-  the service's status at no cost.
+- **Record the free calls that never were.** `ListEditTools` decodes into
+  empty objects, so outside debug mode any answer with content fails.
+  `make record` could list the tools and ask for the service's status at no
+  cost.
 - **What was only ever recorded empty:** the `plan` of an account that has
-  one, and an inference's `output_images`.
+  one, and an inference's `output_images` and `output_urls`.
+- **What was never recorded:** a picture answered with a link, whose
+  `output_url_expires_at` and `billing` are declared from an answer read by
+  hand, and a request read again that failed, is pending or is past its 24
+  hours, whose outputs may lack what the one recorded has.

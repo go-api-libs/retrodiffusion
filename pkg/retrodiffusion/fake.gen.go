@@ -28,7 +28,7 @@ func (UnimplementedService) GetInferenceJob(context.Context, uuid.UUID) (*TaskSt
 }
 
 // GetInferenceRequest answers 501 Not Implemented.
-func (UnimplementedService) GetInferenceRequest(context.Context, uuid.UUID) (InferenceRequestResult, error) {
+func (UnimplementedService) GetInferenceRequest(context.Context, uuid.UUID) (*InferenceRequestResult, error) {
 	return nil, unimplemented("GetInferenceRequest")
 }
 

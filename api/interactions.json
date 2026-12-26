@@ -10,50 +10,6 @@
 			},
 			"body": {
 				"prompt": "security officer (a soldier). A 34-year-old male human. Lean and wiry, with a posture that suggests he's always expecting something to break. He wears the standard grey-blue security fatigues, kept meticulously clean despite the dust of the colony. A thin, jagged scar running through his left eyebrow. He has a habit of clicking his tongue when he's impatient.",
-				"prompt_style": "rd_pro__topdown",
-				"width": 128,
-				"height": 128,
-				"num_images": 1,
-				"remove_bg": true,
-				"tile_x": false,
-				"tile_y": false,
-				"return_spritesheet": false,
-				"bypass_prompt_expansion": false,
-				"include_downloadable_data": false,
-				"check_cost": true,
-				"async": false,
-				"upload_outputs": false
-			}
-		},
-		"response": {
-			"statusCode": 200,
-			"header": {
-				"Content-Type": "application/json"
-			},
-			"body": {
-				"created_at": 1788096424,
-				"credit_cost": 0,
-				"balance_cost": 0.18,
-				"output_images": [],
-				"base64_images": [],
-				"output_urls": [],
-				"model": "check_cost",
-				"remaining_credits": 0,
-				"remaining_balance": 0.5
-			}
-		}
-	},
-	{
-		"request": {
-			"method": "POST",
-			"url": "https://api.retrodiffusion.ai/v1/inferences",
-			"header": {
-				"Content-Type": "application/json",
-				"User-Agent": "Retro Diffusion API",
-				"X-Rd-Token": "************************************************"
-			},
-			"body": {
-				"prompt": "security officer (a soldier). A 34-year-old male human. Lean and wiry, with a posture that suggests he's always expecting something to break. He wears the standard grey-blue security fatigues, kept meticulously clean despite the dust of the colony. A thin, jagged scar running through his left eyebrow. He has a habit of clicking his tongue when he's impatient.",
 				"prompt_style": "game_asset:rd_flux",
 				"width": 64,
 				"height": 64,
@@ -128,6 +84,72 @@
 					"message": "Unable to run inference.",
 					"request_id": "070ef31d-b384-426e-b4e8-3773d9ad1c94"
 				}
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.retrodiffusion.ai/v1/inferences/requests/01234567-89ab-4cde-8f01-23456789abcd",
+			"header": {
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**************"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"request_id": "01234567-89ab-4cde-8f01-23456789abcd",
+				"operation": "inference",
+				"status": "succeeded",
+				"mode": "sync",
+				"token_id": 0,
+				"token_prefix": "***************",
+				"created_at": 1798302285,
+				"updated_at": 1798302314,
+				"completed_at": 1798302314,
+				"request": {
+					"width": 512,
+					"height": 384,
+					"prompt": "a harbour at dawn",
+					"tile_x": false,
+					"tile_y": false,
+					"strength": 0.75,
+					"remove_bg": false,
+					"num_images": 1,
+					"prompt_style": "rd_core__default",
+					"response_mode": "base64",
+					"billing_reason": "no_plan",
+					"billing_source": "balance",
+					"has_input_image": false,
+					"has_input_palette": false,
+					"include_extra_data": false,
+					"return_pre_palette": false,
+					"return_spritesheet": false,
+					"reference_image_count": 0,
+					"return_non_bg_removed": false,
+					"upscale_output_factor": 1,
+					"bypass_prompt_expansion": false,
+					"include_downloadable_data": false
+				},
+				"credit_cost": 1,
+				"balance_cost": 0.1,
+				"charged": true,
+				"http_status": 200,
+				"output_status": "available",
+				"outputs": [
+					{
+						"position": 0,
+						"media_type": "image/png",
+						"available": true,
+						"url": "https://example.com/output.png",
+						"url_expires_at": 1798304298,
+						"retained_until": 1798388685
+					}
+				]
 			}
 		}
 	},
@@ -228,26 +250,6 @@
 						"example_prompt": "a knight walking, his steps are heavy because of his armor"
 					},
 					{
-						"prompt_style": "rd_lite__default",
-						"name": "Default",
-						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
-						"group_id": "RD Lite",
-						"required_model": "rd_lite",
-						"required_tab": "tab:image",
-						"min_width": 16,
-						"max_width": 512,
-						"min_height": 16,
-						"max_height": 512,
-						"max_number_of_images": 4,
-						"require_input_image": null,
-						"prompt_requirement": null,
-						"supports_reference_images": true,
-						"supports_frames_duration": false,
-						"supports_last_frame_image": false,
-						"supports_loop_animation": false,
-						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
-					},
-					{
 						"prompt_style": "rd_plus__default",
 						"name": "Default",
 						"description": "Clean pixel art style with bold colors and outlines",
@@ -268,11 +270,31 @@
 						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
 					},
 					{
-						"prompt_style": "rd_core__default",
+						"prompt_style": "rd_pro__default",
 						"name": "Default",
 						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
-						"group_id": "RD Core",
-						"required_model": "rd_core",
+						"group_id": "RD Pro",
+						"required_model": "rd_pro",
+						"required_tab": "tab:image",
+						"min_width": 12,
+						"max_width": 512,
+						"min_height": 12,
+						"max_height": 512,
+						"max_number_of_images": 16,
+						"require_input_image": null,
+						"prompt_requirement": null,
+						"supports_reference_images": true,
+						"supports_frames_duration": false,
+						"supports_last_frame_image": false,
+						"supports_loop_animation": false,
+						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
+					},
+					{
+						"prompt_style": "rd_lite__default",
+						"name": "Default",
+						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
+						"group_id": "RD Lite",
+						"required_model": "rd_lite",
 						"required_tab": "tab:image",
 						"min_width": 16,
 						"max_width": 512,
@@ -308,17 +330,17 @@
 						"example_prompt": "Example: A cool corgi wearing sunglasses and a party hat, sitting in a field with flowers"
 					},
 					{
-						"prompt_style": "rd_pro__default",
+						"prompt_style": "rd_core__default",
 						"name": "Default",
 						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
-						"group_id": "RD Pro",
-						"required_model": "rd_pro",
+						"group_id": "RD Core",
+						"required_model": "rd_core",
 						"required_tab": "tab:image",
-						"min_width": 12,
+						"min_width": 16,
 						"max_width": 512,
-						"min_height": 12,
+						"min_height": 16,
 						"max_height": 512,
-						"max_number_of_images": 16,
+						"max_number_of_images": 4,
 						"require_input_image": null,
 						"prompt_requirement": null,
 						"supports_reference_images": true,
@@ -408,17 +430,17 @@
 						"example_prompt": null
 					},
 					{
-						"prompt_style": "rd_pro__painterly",
+						"prompt_style": "rd_core__painterly",
 						"name": "Painterly",
 						"description": "Almost brush-like style with minimal outlines or anti-aliasing. Clean vibrant color palettes and beautiful details",
-						"group_id": "RD Pro",
-						"required_model": "rd_pro",
+						"group_id": "RD Core",
+						"required_model": "rd_core",
 						"required_tab": "tab:image",
-						"min_width": 12,
+						"min_width": 16,
 						"max_width": 512,
-						"min_height": 12,
+						"min_height": 16,
 						"max_height": 512,
-						"max_number_of_images": 16,
+						"max_number_of_images": 4,
 						"require_input_image": null,
 						"prompt_requirement": null,
 						"supports_reference_images": true,
@@ -582,7 +604,7 @@
 			},
 			"body": {
 				"credits": 50,
-				"balance": 0.204,
+				"balance": 0.10399999999999998,
 				"usage": {
 					"free": {
 						"enabled": true,
@@ -605,7 +627,7 @@
 						"whats_new_plans_seen": true
 					},
 					"plan": null,
-					"balance": 0.2,
+					"balance": 0.1,
 					"slots": {
 						"web": {
 							"in_use": 0,
@@ -617,7 +639,7 @@
 						}
 					},
 					"plans_enabled": true,
-					"last_30_days_balance_spend": 0.0
+					"last_30_days_balance_spend": 0.1
 				}
 			}
 		}
@@ -646,7 +668,7 @@
 				"Content-Type": "application/json"
 			},
 			"body": {
-				"created_at": 1798287655,
+				"created_at": 1798303404,
 				"credit_cost": 0,
 				"balance_cost": 0.1,
 				"output_images": [],
@@ -654,7 +676,7 @@
 				"output_urls": [],
 				"model": "check_cost",
 				"remaining_credits": 0,
-				"remaining_balance": 0.204,
+				"remaining_balance": 0.10399999999999998,
 				"would_use": "balance",
 				"balance_cost_if_balance": 0.1
 			}

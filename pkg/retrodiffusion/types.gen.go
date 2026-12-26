@@ -23,10 +23,10 @@ var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
 		json.MarshalToFunc(jsonutil.URLMarshal),
-		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at", "outputs_retained_until")),
+		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
-		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("created_at", "outputs_retained_until")),
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalEmptyAsZero),
 	)),
@@ -40,7 +40,7 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // It fails on a value of an enum the specification does not list, so that the API never sees one.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
 	json.MarshalToFunc(jsonutil.URLMarshal),
-	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at", "outputs_retained_until")),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
 	json.MarshalToFunc(api.KnownEnum[EditToolRequestDitherMode]),
 	json.MarshalToFunc(api.KnownEnum[PromptStyle]),
 )))
@@ -402,23 +402,35 @@ type Inference struct {
 	BalanceCost float64   `json:"balance_cost"`
 	// Raw base64 PNG (or GIF for animations)
 	Base64Images []string `json:"base64_images"`
-	// 15-minute signed URLs when upload_outputs=true
-	OutputURLs           []string   `json:"output_urls,omitzero"`
-	Model                string     `json:"model"`
-	RemainingBalance     float64    `json:"remaining_balance"`
-	RequestID            uuid.UUID  `json:"request_id,omitzero"`
-	OutputsRetainedUntil time.Time  `json:"outputs_retained_until,omitzero"`
-	CreditCost           int        `json:"credit_cost,omitzero"`
-	OutputImages         []struct{} `json:"output_images,omitzero"`
-	RemainingCredits     int        `json:"remaining_credits,omitzero"`
-	WouldUse             string     `json:"would_use,omitzero"`
-	BalanceCostIfBalance float64    `json:"balance_cost_if_balance,omitzero"`
+	// 15-minute signed URLs: of every output when upload_outputs=true, and of a large result in any case, with base64_images empty.
+	OutputURLs           []string  `json:"output_urls,omitzero"`
+	Model                string    `json:"model"`
+	RemainingBalance     float64   `json:"remaining_balance"`
+	RequestID            uuid.UUID `json:"request_id,omitzero"`
+	OutputsRetainedUntil time.Time `json:"outputs_retained_until,omitzero"`
+	// Until when the links in output_urls are good. GetInferenceRequest signs fresh ones while the outputs are retained.
+	OutputURLExpiresAt time.Time `json:"output_url_expires_at,omitzero"`
+	// What a generation that was drawn was paid from.
+	Billing              InferenceBilling `json:"billing,omitzero"`
+	CreditCost           int              `json:"credit_cost,omitzero"`
+	OutputImages         []struct{}       `json:"output_images,omitzero"`
+	RemainingCredits     int              `json:"remaining_credits,omitzero"`
+	WouldUse             string           `json:"would_use,omitzero"`
+	BalanceCostIfBalance float64          `json:"balance_cost_if_balance,omitzero"`
 	// Of an asynchronous request: that it is accepted.
 	Status string `json:"status,omitzero"`
 	// Of an asynchronous request: the task to ask GetInferenceJob for.
 	TaskID uuid.UUID `json:"task_id,omitzero"`
 	// Of an asynchronous request: what to do next.
 	Message string `json:"message,omitzero"`
+}
+
+// What a generation that was drawn was paid from.
+type InferenceBilling struct {
+	Source         string  `json:"source,omitzero"`
+	Reason         string  `json:"reason,omitzero"`
+	BalanceCharged float64 `json:"balance_charged,omitzero"`
+	BalanceLeft    float64 `json:"balance_left,omitzero"`
 }
 
 // InferenceRequest defines a model
@@ -469,8 +481,67 @@ type InferenceRequest struct {
 	Negative string `json:"negative,omitzero"`
 }
 
-// InferenceRequestResult defines a model
-type InferenceRequestResult map[string]struct{}
+// A generation as it is kept for 24 hours: its settings, what it took, and its outputs, each with a freshly signed link.
+type InferenceRequestResult struct {
+	RequestID   uuid.UUID `json:"request_id,omitzero"`
+	Operation   string    `json:"operation,omitzero"`
+	Status      string    `json:"status,omitzero"`
+	Mode        string    `json:"mode,omitzero"`
+	TokenID     int       `json:"token_id,omitzero"`
+	TokenPrefix string    `json:"token_prefix,omitzero"`
+	CreatedAt   time.Time `json:"created_at,omitzero"`
+	UpdatedAt   time.Time `json:"updated_at,omitzero"`
+	CompletedAt time.Time `json:"completed_at,omitzero"`
+	// The settings a generation was asked for with.
+	Request      InferenceRequestResultRequest `json:"request,omitzero"`
+	CreditCost   int                           `json:"credit_cost,omitzero"`
+	BalanceCost  float64                       `json:"balance_cost,omitzero"`
+	Charged      bool                          `json:"charged,omitzero"`
+	HTTPStatus   int                           `json:"http_status,omitzero"`
+	OutputStatus string                        `json:"output_status,omitzero"`
+	Outputs      InferenceRequestResultOutputs `json:"outputs,omitzero"`
+}
+
+// One output of a generation, such as a picture.
+type InferenceRequestResultOutput struct {
+	Position  int    `json:"position"`
+	MediaType string `json:"media_type"`
+	Available bool   `json:"available"`
+	// A signed link to the output, good until url_expires_at.
+	URL          url.URL   `json:"url"`
+	URLExpiresAt time.Time `json:"url_expires_at"`
+	// Until when the output is kept, and a fresh link to it is to be had.
+	RetainedUntil time.Time `json:"retained_until"`
+}
+
+// InferenceRequestResultOutputs defines a model
+type InferenceRequestResultOutputs []InferenceRequestResultOutput
+
+// The settings a generation was asked for with.
+type InferenceRequestResultRequest struct {
+	Width                   int     `json:"width"`
+	Height                  int     `json:"height"`
+	Prompt                  string  `json:"prompt"`
+	TileX                   bool    `json:"tile_x"`
+	TileY                   bool    `json:"tile_y"`
+	Strength                float64 `json:"strength"`
+	RemoveBg                bool    `json:"remove_bg"`
+	NumImages               int     `json:"num_images"`
+	PromptStyle             string  `json:"prompt_style"`
+	ResponseMode            string  `json:"response_mode"`
+	BillingReason           string  `json:"billing_reason"`
+	BillingSource           string  `json:"billing_source"`
+	HasInputImage           bool    `json:"has_input_image"`
+	HasInputPalette         bool    `json:"has_input_palette"`
+	IncludeExtraData        bool    `json:"include_extra_data"`
+	ReturnPrePalette        bool    `json:"return_pre_palette"`
+	ReturnSpritesheet       bool    `json:"return_spritesheet"`
+	ReferenceImageCount     int     `json:"reference_image_count"`
+	ReturnNonBgRemoved      bool    `json:"return_non_bg_removed"`
+	UpscaleOutputFactor     int     `json:"upscale_output_factor"`
+	BypassPromptExpansion   bool    `json:"bypass_prompt_expansion"`
+	IncludeDownloadableData bool    `json:"include_downloadable_data"`
+}
 
 // Any JSON value.
 // JSONValue is an untagged anyOf union: at least one field is set after unmarshaling.
