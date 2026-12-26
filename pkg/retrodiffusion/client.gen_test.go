@@ -2723,19 +2723,19 @@ func TestClient_Params(t *testing.T) {
 		}
 
 		_, _ = c.ListAvailableStyles(t.Context(), &ListAvailableStylesParams{
-			Model: ModelRdMini,
-			Tab:   TabTabtileset,
+			Model: ModelRdCore,
+			Tab:   TabTabblockgame,
 		})
 
 		if got == nil {
 			t.Fatal("no request was sent")
 		}
 
-		if v := got.URL.Query().Get("model"); v != "rd_mini" {
-			t.Errorf("query %s: got %q, want %q", "model", v, "rd_mini")
+		if v := got.URL.Query().Get("model"); v != "rd_core" {
+			t.Errorf("query %s: got %q, want %q", "model", v, "rd_core")
 		}
-		if v := got.URL.Query().Get("tab"); v != "tab:tileset" {
-			t.Errorf("query %s: got %q, want %q", "tab", v, "tab:tileset")
+		if v := got.URL.Query().Get("tab"); v != "tab:blockgame" {
+			t.Errorf("query %s: got %q, want %q", "tab", v, "tab:blockgame")
 		}
 	})
 }
@@ -2749,28 +2749,6 @@ func TestClient_Interactions(t *testing.T) {
 	c, err := NewClient(WithHTTPClient(&http.Client{Transport: last}))
 	if err != nil {
 		t.Fatal(err)
-	}
-
-	if out, err := c.ListAvailableStyles(apitest.OptionalAuth(ctx), &ListAvailableStylesParams{
-		Model: "rd_pro",
-	}); err != nil {
-		t.Fatalf("ListAvailableStyles: %v", err)
-	} else {
-		apitest.DecodedAsSent(t, "ListAvailableStyles", out, last.Body, jsonOpts)
-
-		if out != nil && out.unknownEnum() {
-			t.Errorf("ListAvailableStyles: holds a value of an enum the specification does not list")
-		}
-	}
-
-	if out, err := c.ListAvailableStyles(apitest.OptionalAuth(ctx), &ListAvailableStylesParams{}); err != nil {
-		t.Fatalf("ListAvailableStyles: %v", err)
-	} else {
-		apitest.DecodedAsSent(t, "ListAvailableStyles", out, last.Body, jsonOpts)
-
-		if out != nil && out.unknownEnum() {
-			t.Errorf("ListAvailableStyles: holds a value of an enum the specification does not list")
-		}
 	}
 
 	if out, err := c.CreateInference(apitest.OptionalAuth(ctx), InferenceRequest{
@@ -2836,5 +2814,34 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal("CreateInference: expected error")
 	} else if _, ok := errors.AsType[*Error](err); !ok {
 		t.Fatalf("CreateInference: got: %T, want: *Error", err)
+	}
+
+	if out, err := c.ListAvailableStyles(apitest.OptionalAuth(ctx), &ListAvailableStylesParams{}); err != nil {
+		t.Fatalf("ListAvailableStyles: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "ListAvailableStyles", out, last.Body, jsonOpts)
+
+		if out != nil && out.unknownEnum() {
+			t.Errorf("ListAvailableStyles: holds a value of an enum the specification does not list")
+		}
+	}
+
+	if out, err := c.GetBalance(ctx); err != nil {
+		t.Fatalf("GetBalance: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "GetBalance", out, last.Body, jsonOpts)
+	}
+
+	if out, err := c.CreateInference(apitest.OptionalAuth(ctx), InferenceRequest{
+		Prompt:      "a harbour at dawn",
+		PromptStyle: PromptStyleRdCoreDefault,
+		Width:       512,
+		Height:      384,
+		NumImages:   1,
+		CheckCost:   new(true),
+	}); err != nil {
+		t.Fatalf("CreateInference: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "CreateInference", out, last.Body, jsonOpts)
 	}
 }
