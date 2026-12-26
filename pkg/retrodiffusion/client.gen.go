@@ -175,8 +175,11 @@ func (c *Client) CreateInference(ctx context.Context, body InferenceRequest) (*I
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusBadRequest:
+	case http.StatusBadRequest, http.StatusUnauthorized, http.StatusUnprocessableEntity, http.StatusTooManyRequests:
 		// Invalid input or insufficient balance
+		// Missing/invalid X-RD-Token
+		// Body failed validation
+		// Rate limited
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
 			var out Error
@@ -190,24 +193,7 @@ func (c *Client) CreateInference(ctx context.Context, body InferenceRequest) (*I
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusUnauthorized, http.StatusUnprocessableEntity:
-		// Missing/invalid X-RD-Token
-		// Body failed validation
-		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
-		case "application/json":
-			var out APIError
-			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
-				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
-					return nil, err
-				}
-			}
-
-			return nil, api.NewErrCustom(rsp, &out)
-		default:
-			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
-		}
-	case http.StatusTooManyRequests, http.StatusInternalServerError:
-		// Rate limited
+	case http.StatusInternalServerError:
 		// Temporary failure (charges refunded)
 		return nil, api.NewErrStatusCode(rsp)
 	default:
@@ -267,7 +253,19 @@ func (c *Client) GetInferenceJob(ctx context.Context, taskID uuid.UUID) (*TaskSt
 		}
 	case http.StatusNotFound:
 		// Task not found or not owned
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -318,7 +316,19 @@ func (c *Client) GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (
 		}
 	case http.StatusNotFound:
 		// Unknown, non-owned, or expired
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -369,7 +379,19 @@ func (c *Client) GetBalance(ctx context.Context) (*CreditsResponse, error) {
 		}
 	case http.StatusForbidden:
 		// Invalid token
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -443,7 +465,7 @@ func (c *Client) ListAvailableStyles(ctx context.Context, params *ListAvailableS
 		// Missing/invalid X-RD-Token
 		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
 		case "application/json":
-			var out APIError
+			var out Error
 			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
 				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
 					return nil, err
@@ -569,7 +591,7 @@ func (c *Client) DeleteUserStyle(ctx context.Context, styleID PromptStyle) (*Del
 // Update user style
 //
 //	PATCH /styles/{style_id}
-func (c *Client) UpdateUserStyle(ctx context.Context, styleID PromptStyle, body *CreateStyleRequest) (*Style, error) {
+func (c *Client) UpdateUserStyle(ctx context.Context, styleID PromptStyle, body *UpdateStyleRequest) (*Style, error) {
 	u := c.baseURL.JoinPath("styles", escapePathSegment(string(styleID)))
 	req := (&http.Request{
 		Header: http.Header{
@@ -734,7 +756,19 @@ func (c *Client) RunEditTool(ctx context.Context, toolID ToolID, body EditToolRe
 		// Semantically invalid or insufficient balance
 		// Unknown/disabled tool
 		// Schema mismatch
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -846,11 +880,25 @@ func (c *Client) FixPixelArtStandard(ctx context.Context, body PixelFixerRequest
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity, http.StatusTooManyRequests:
+	case http.StatusRequestEntityTooLarge:
 		// Request or output too large
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity, http.StatusTooManyRequests:
 		// Invalid image
 		// Rate limit exceeded
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}
@@ -903,11 +951,25 @@ func (c *Client) FixPixelArtNeural(ctx context.Context, body PixelFixerRequest) 
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}
-	case http.StatusRequestEntityTooLarge, http.StatusUnprocessableEntity, http.StatusTooManyRequests:
+	case http.StatusRequestEntityTooLarge:
 		// Request or output too large
+		return nil, api.NewErrStatusCode(rsp)
+	case http.StatusUnprocessableEntity, http.StatusTooManyRequests:
 		// Invalid image
 		// Rate limit exceeded
-		return nil, api.NewErrStatusCode(rsp)
+		switch mt, _, _ := strings.Cut(rsp.Header.Get("Content-Type"), ";"); mt {
+		case "application/json":
+			var out Error
+			if err := json.UnmarshalRead(rsp.Body, &out, jsonOpts); err != nil {
+				if err := api.DecodeLenient(rsp, err, ia, cmp.Or(c.debugFile, defaultDebugFile), &out, jsonOpts); err != nil {
+					return nil, err
+				}
+			}
+
+			return nil, api.NewErrCustom(rsp, &out)
+		default:
+			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
+		}
 	default:
 		return nil, c.failed(ia, api.NewErrUnknownStatusCode(rsp))
 	}

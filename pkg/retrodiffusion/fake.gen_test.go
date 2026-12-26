@@ -170,7 +170,7 @@ func (answering) DeleteUserStyle(context.Context, PromptStyle) (*DeleteUserStyle
 	return new(DeleteUserStyleOkJSONResponse), nil
 }
 
-func (answering) UpdateUserStyle(context.Context, PromptStyle, *CreateStyleRequest) (*Style, error) {
+func (answering) UpdateUserStyle(context.Context, PromptStyle, *UpdateStyleRequest) (*Style, error) {
 	return new(Style), nil
 }
 

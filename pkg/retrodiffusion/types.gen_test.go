@@ -6,6 +6,8 @@ package retrodiffusion
 
 import (
 	"testing"
+
+	"github.com/go-api-libs/api/apitest"
 )
 
 // TestEnums_Valid checks that every member of an enum is valid, and that a value of its type none is, is not.
@@ -30,7 +32,7 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("Model(%v): valid, though no member", "not a member")
 	}
 
-	for _, v := range []PromptStyle{PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux, PromptStyleRdLiteDefault, PromptStyleRdCoreDefault, PromptStyleRdCraftItem, PromptStyleRdCraftTexture, PromptStyleRdLitePainterly, PromptStyleRdCorePainterly, PromptStyleRdCraftBlock, PromptStyleRdLiteSimple, PromptStyleRdCoreSimple, PromptStyleRdLiteFantasy, PromptStyleRdCoreFantasy, PromptStyleRdCraftMob, PromptStyleRdLiteHorror, PromptStyleRdCoreHorror, PromptStyleRdCraftItemModel, PromptStyleRdCraftBlockModel, PromptStyleRdCoreScifi, PromptStyleRdLiteScifi, PromptStyleRdLiteIsometric, PromptStyleRdCoreIsometric, PromptStyleRdLiteTopdown, PromptStyleRdCoreTopdown, PromptStyleRdCorePlatformer, PromptStyleRdLitePlatformer, PromptStyleRdAdvancedAnimationRotate, PromptStyleRdLiteDungeonMap, PromptStyleRdCoreDungeonMap, PromptStyleRdLiteSpritesheet, PromptStyleRdCoreSpritesheet, PromptStyleRdCoreHexagonalTiles, PromptStyleRdLiteHexagonalTiles, PromptStyleRdLiteFpsWeapon, PromptStyleRdCoreFpsWeapon, PromptStyleRdCoreTypography, PromptStyleRdLiteTypography, PromptStyleRdLiteUIPanel, PromptStyleRdCoreUIPanel, PromptStyleRdCoreInventoryItems, PromptStyleRdProMaterials, PromptStyleRdProLayers} {
+	for _, v := range []PromptStyle{PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux, PromptStyleRdLiteDefault, PromptStyleRdCoreDefault, PromptStyleRdCraftItem, PromptStyleRdCraftTexture, PromptStyleRdLitePainterly, PromptStyleRdCorePainterly, PromptStyleRdCraftBlock, PromptStyleRdLiteSimple, PromptStyleRdCoreSimple, PromptStyleRdLiteFantasy, PromptStyleRdCoreFantasy, PromptStyleRdCraftMob, PromptStyleRdLiteHorror, PromptStyleRdCoreHorror, PromptStyleRdCraftItemModel, PromptStyleRdCraftBlockModel, PromptStyleRdCoreScifi, PromptStyleRdLiteScifi, PromptStyleRdLiteIsometric, PromptStyleRdCoreIsometric, PromptStyleRdLiteTopdown, PromptStyleRdCoreTopdown, PromptStyleRdCorePlatformer, PromptStyleRdLitePlatformer, PromptStyleRdAdvancedAnimationRotate, PromptStyleRdLiteDungeonMap, PromptStyleRdCoreDungeonMap, PromptStyleRdLiteSpritesheet, PromptStyleRdCoreSpritesheet, PromptStyleRdCoreHexagonalTiles, PromptStyleRdLiteHexagonalTiles, PromptStyleRdLiteFpsWeapon, PromptStyleRdCoreFpsWeapon, PromptStyleRdCoreTypography, PromptStyleRdLiteTypography, PromptStyleRdLiteUIPanel, PromptStyleRdCoreUIPanel, PromptStyleRdCoreInventoryItems, PromptStyleRdProMaterials, PromptStyleRdProLayers, PromptStyleRdFastDefault, PromptStyleRdFastSimple, PromptStyleRdFastDetailed, PromptStyleRdFastRetro, PromptStyleRdFastGameAsset, PromptStyleRdFastPortrait, PromptStyleRdFastTexture, PromptStyleRdFastUI, PromptStyleRdFastItemSheet, PromptStyleRdFastCharacterTurnaround, PromptStyleRdFastNoStyle} {
 		if !v.Valid() {
 			t.Errorf("PromptStyle %v: not valid", v)
 		}
@@ -69,4 +71,61 @@ func TestEnums_Valid(t *testing.T) {
 	if ToolID("not a member").Valid() {
 		t.Errorf("ToolID(%v): valid, though no member", "not a member")
 	}
+}
+
+// TestUnions_RoundTrip sets each variant of each union in turn, encodes it and decodes it strictly: the union must
+// choose the same variant again, and encode as before.
+func TestUnions_RoundTrip(t *testing.T) {
+	t.Run("ErrorDetail/String", func(t *testing.T) {
+		v := "sample"
+		apitest.RoundTrip(t, ErrorDetail{String: v}, func(u ErrorDetail) bool { return u.String != "" }, jsonOpts)
+	})
+
+	t.Run("ErrorDetail/ErrorWithCode", func(t *testing.T) {
+		v := ErrorWithCode{}
+		apitest.RoundTrip(t, ErrorDetail{ErrorWithCode: &v}, func(u ErrorDetail) bool { return u.ErrorWithCode != nil }, jsonOpts)
+	})
+
+	t.Run("ErrorDetail/ErrorsWithLocation", func(t *testing.T) {
+		v := ErrorsWithLocation{ErrorWithLocation{}}
+		apitest.RoundTrip(t, ErrorDetail{ErrorsWithLocation: v}, func(u ErrorDetail) bool { return u.ErrorsWithLocation != nil }, jsonOpts)
+	})
+
+	t.Run("ErrorWithLocationLocItem/String", func(t *testing.T) {
+		v := "sample"
+		apitest.RoundTrip(t, ErrorWithLocationLocItem{String: v}, func(u ErrorWithLocationLocItem) bool { return u.String != "" }, jsonOpts)
+	})
+
+	t.Run("ErrorWithLocationLocItem/Int", func(t *testing.T) {
+		v := 1
+		apitest.RoundTrip(t, ErrorWithLocationLocItem{Int: &v}, func(u ErrorWithLocationLocItem) bool { return u.Int != nil }, jsonOpts)
+	})
+
+	t.Run("JSONValue/String", func(t *testing.T) {
+		v := "sample"
+		apitest.RoundTrip(t, JSONValue{String: v}, func(u JSONValue) bool { return u.String != "" }, jsonOpts)
+	})
+
+	t.Run("JSONValue/Float64", func(t *testing.T) {
+		v := 1.5
+		apitest.RoundTrip(t, JSONValue{Float64: &v}, func(u JSONValue) bool { return u.Float64 != nil }, jsonOpts)
+	})
+
+	t.Run("JSONValue/Bool", func(t *testing.T) {
+		v := true
+		apitest.RoundTrip(t, JSONValue{Bool: &v}, func(u JSONValue) bool { return u.Bool != nil }, jsonOpts)
+	})
+
+	t.Run("JSONValue/JSONValues", func(t *testing.T) {
+		v := JSONValues{JSONValue{String: "sample"}}
+		apitest.RoundTrip(t, JSONValue{JSONValues: v}, func(u JSONValue) bool { return u.JSONValues != nil }, jsonOpts)
+	})
+}
+
+// TestUnions_Null checks that each union holding no alternative encodes as null, and that null decodes as one holding
+// none, as for a member an API sends as null.
+func TestUnions_Null(t *testing.T) {
+	apitest.Null[ErrorDetail](t, jsonOpts)
+	apitest.Null[ErrorWithLocationLocItem](t, jsonOpts)
+	apitest.Null[JSONValue](t, jsonOpts)
 }

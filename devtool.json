@@ -1,7 +1,9 @@
 {
-	"coverage": 85.6,
+	"description": "Go client for the Retro Diffusion API: generate, animate and edit pixel art, check prices and repair pixel grids.",
+	"coverage": 85.7,
 	"devtoolVersion": "v0.0.0-20261226115944-83435e7a29d0",
 	"kind": "apilib",
+	"reviewed": "2026-12-26T12:47:27Z",
 	"tools": {
 		"golangci-lint": "v2.16.0",
 		"govulncheck": "v1.11.0",

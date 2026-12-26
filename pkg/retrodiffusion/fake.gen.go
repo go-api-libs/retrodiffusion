@@ -53,7 +53,7 @@ func (UnimplementedService) DeleteUserStyle(context.Context, PromptStyle) (*Dele
 }
 
 // UpdateUserStyle answers 501 Not Implemented.
-func (UnimplementedService) UpdateUserStyle(context.Context, PromptStyle, *CreateStyleRequest) (*Style, error) {
+func (UnimplementedService) UpdateUserStyle(context.Context, PromptStyle, *UpdateStyleRequest) (*Style, error) {
 	return nil, unimplemented("UpdateUserStyle")
 }
 

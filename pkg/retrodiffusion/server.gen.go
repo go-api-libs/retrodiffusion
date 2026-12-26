@@ -23,7 +23,7 @@ type Service interface {
 	ListAvailableStyles(ctx context.Context, params *ListAvailableStylesParams) (*StyleDescriptors, error)
 	CreateUserStyle(ctx context.Context, body CreateStyleRequest) (*Style, error)
 	DeleteUserStyle(ctx context.Context, styleID PromptStyle) (*DeleteUserStyleOkJSONResponse, error)
-	UpdateUserStyle(ctx context.Context, styleID PromptStyle, body *CreateStyleRequest) (*Style, error)
+	UpdateUserStyle(ctx context.Context, styleID PromptStyle, body *UpdateStyleRequest) (*Style, error)
 	ListEditTools(ctx context.Context) (ListEditToolsOkJSONResponse, error)
 	RunEditTool(ctx context.Context, toolID ToolID, body EditToolRequest) (*EditToolResponse, error)
 	EstimateEditToolCost(ctx context.Context, toolID ToolID, body EditToolRequest) (*EditToolEstimate, error)
@@ -284,9 +284,9 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 			styleID := PromptStyle(r.PathValue("style_id"))
 
 			// the body is optional: a request without one passes none
-			var body *CreateStyleRequest
+			var body *UpdateStyleRequest
 			if r.ContentLength != 0 {
-				body = new(CreateStyleRequest)
+				body = new(UpdateStyleRequest)
 				if err := json.UnmarshalRead(r.Body, body, jsonOpts); err != nil {
 					msg := err.Error()
 					l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
