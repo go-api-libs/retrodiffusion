@@ -74,6 +74,32 @@ func TestCreateInference_Async(t *testing.T) {
 	}
 }
 
+// A large picture is answered with a link in place of the picture, when the link runs out and what it was paid from.
+func TestCreateInference_Link(t *testing.T) {
+	t.Parallel()
+
+	got, err := newClient(t, http.StatusOK, `{"created_at": 1798302314, "credit_cost": 1, "balance_cost": 0.1, "base64_images": [],
+		"output_urls": ["https://example.com/output.png"], "model": "rd_core", "remaining_credits": 0, "remaining_balance": 0.104,
+		"request_id": "01234567-89ab-4cde-8f01-23456789abcd", "outputs_retained_until": 1798388685, "output_url_expires_at": 1798303215,
+		"billing": {"source": "balance", "reason": "no_plan", "balance_charged": 0.1, "balance_left": 0.104}}`).
+		CreateInference(t.Context(), retrodiffusion.InferenceRequest{PromptStyle: "rd_core__default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(got.Base64Images) != 0 || len(got.OutputURLs) != 1 || got.OutputURLs[0] != "https://example.com/output.png" {
+		t.Errorf("got the pictures %v at %v", got.Base64Images, got.OutputURLs)
+	}
+
+	if got.OutputURLExpiresAt.Unix() != 1798303215 || got.OutputsRetainedUntil.Unix() != 1798388685 {
+		t.Errorf("got a link until %s, kept until %s", got.OutputURLExpiresAt, got.OutputsRetainedUntil)
+	}
+
+	if want := (retrodiffusion.InferenceBilling{Source: "balance", Reason: "no_plan", BalanceCharged: 0.1, BalanceLeft: 0.104}); got.Billing != want {
+		t.Errorf("got billing %+v, want %+v", got.Billing, want)
+	}
+}
+
 // An update of a style sends what it changes, and no empty name besides.
 func TestUpdateUserStyle_Name(t *testing.T) {
 	t.Parallel()

@@ -471,7 +471,7 @@
           "last_30_days_balance_spend": {
             "type": "number",
             "format": "double",
-            "example": 0.0
+            "example": 0.1
           }
         },
         "required": [
@@ -866,12 +866,12 @@
           "created_at": {
             "type": "integer",
             "format": "date-time",
-            "example": 1788096424
+            "example": 1788216315
           },
           "balance_cost": {
             "type": "number",
             "format": "double",
-            "example": 0.18
+            "example": 0.017
           },
           "base64_images": {
             "description": "Raw base64 PNG (or GIF for animations)",
@@ -882,7 +882,7 @@
             }
           },
           "output_urls": {
-            "description": "15-minute signed URLs when upload_outputs=true",
+            "description": "15-minute signed URLs: of every output when upload_outputs=true, and of a large result in any case, with base64_images empty.",
             "type": "array",
             "items": {
               "type": "string"
@@ -895,7 +895,7 @@
           "remaining_balance": {
             "type": "number",
             "format": "double",
-            "example": 0.5
+            "example": 0.483
           },
           "request_id": {
             "type": "string",
@@ -906,6 +906,14 @@
             "type": "integer",
             "format": "date-time",
             "example": 1788302691
+          },
+          "output_url_expires_at": {
+            "description": "Until when the links in output_urls are good. GetInferenceRequest signs fresh ones while the outputs are retained.",
+            "type": "integer",
+            "format": "date-time"
+          },
+          "billing": {
+            "$ref": "#/components/schemas/InferenceBilling"
           },
           "credit_cost": {
             "type": "integer",
@@ -951,6 +959,26 @@
           "model",
           "remaining_balance"
         ]
+      },
+      "InferenceBilling": {
+        "description": "What a generation that was drawn was paid from.",
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "balance_charged": {
+            "type": "number",
+            "format": "double"
+          },
+          "balance_left": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "InferenceRequest": {
         "type": "object",
@@ -1081,10 +1109,231 @@
         ]
       },
       "InferenceRequestResult": {
+        "description": "A generation as it is kept for 24 hours: its settings, what it took, and its outputs, each with a freshly signed link.",
         "type": "object",
-        "additionalProperties": {
-          "type": "object"
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "example": "01234567-89ab-4cde-8f01-23456789abcd"
+          },
+          "operation": {
+            "type": "string",
+            "example": "inference"
+          },
+          "status": {
+            "type": "string",
+            "example": "succeeded"
+          },
+          "mode": {
+            "type": "string",
+            "example": "sync"
+          },
+          "token_id": {
+            "type": "integer",
+            "example": 0
+          },
+          "token_prefix": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "integer",
+            "format": "date-time",
+            "example": 1798302285
+          },
+          "updated_at": {
+            "type": "integer",
+            "format": "date-time",
+            "example": 1798302314
+          },
+          "completed_at": {
+            "type": "integer",
+            "format": "date-time",
+            "example": 1798302314
+          },
+          "request": {
+            "$ref": "#/components/schemas/InferenceRequestResultRequest"
+          },
+          "credit_cost": {
+            "type": "integer",
+            "example": 1
+          },
+          "balance_cost": {
+            "type": "number",
+            "format": "double",
+            "example": 0.1
+          },
+          "charged": {
+            "type": "boolean"
+          },
+          "http_status": {
+            "type": "integer",
+            "example": 200
+          },
+          "output_status": {
+            "type": "string",
+            "example": "available"
+          },
+          "outputs": {
+            "$ref": "#/components/schemas/InferenceRequestResultOutputs"
+          }
         }
+      },
+      "InferenceRequestResultOutput": {
+        "description": "One output of a generation, such as a picture.",
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer",
+            "example": 0
+          },
+          "media_type": {
+            "type": "string",
+            "example": "image/png"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "url": {
+            "description": "A signed link to the output, good until url_expires_at.",
+            "type": "string",
+            "format": "uri",
+            "example": "https://example.com/output.png"
+          },
+          "url_expires_at": {
+            "type": "integer",
+            "format": "date-time",
+            "example": 1798304191
+          },
+          "retained_until": {
+            "description": "Until when the output is kept, and a fresh link to it is to be had.",
+            "type": "integer",
+            "format": "date-time",
+            "example": 1798388685
+          }
+        },
+        "required": [
+          "position",
+          "media_type",
+          "available",
+          "url",
+          "url_expires_at",
+          "retained_until"
+        ]
+      },
+      "InferenceRequestResultOutputs": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/InferenceRequestResultOutput"
+        }
+      },
+      "InferenceRequestResultRequest": {
+        "description": "The settings a generation was asked for with.",
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "example": 512
+          },
+          "height": {
+            "type": "integer",
+            "example": 384
+          },
+          "prompt": {
+            "type": "string",
+            "example": "a harbour at dawn"
+          },
+          "tile_x": {
+            "type": "boolean"
+          },
+          "tile_y": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": "number",
+            "format": "double",
+            "example": 0.75
+          },
+          "remove_bg": {
+            "type": "boolean"
+          },
+          "num_images": {
+            "type": "integer",
+            "example": 1
+          },
+          "prompt_style": {
+            "type": "string",
+            "example": "rd_core__default"
+          },
+          "response_mode": {
+            "type": "string",
+            "example": "base64"
+          },
+          "billing_reason": {
+            "type": "string",
+            "example": "no_plan"
+          },
+          "billing_source": {
+            "type": "string",
+            "example": "balance"
+          },
+          "has_input_image": {
+            "type": "boolean"
+          },
+          "has_input_palette": {
+            "type": "boolean"
+          },
+          "include_extra_data": {
+            "type": "boolean"
+          },
+          "return_pre_palette": {
+            "type": "boolean"
+          },
+          "return_spritesheet": {
+            "type": "boolean"
+          },
+          "reference_image_count": {
+            "type": "integer",
+            "example": 0
+          },
+          "return_non_bg_removed": {
+            "type": "boolean"
+          },
+          "upscale_output_factor": {
+            "type": "integer",
+            "example": 1
+          },
+          "bypass_prompt_expansion": {
+            "type": "boolean"
+          },
+          "include_downloadable_data": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "prompt",
+          "tile_x",
+          "tile_y",
+          "strength",
+          "remove_bg",
+          "num_images",
+          "prompt_style",
+          "response_mode",
+          "billing_reason",
+          "billing_source",
+          "has_input_image",
+          "has_input_palette",
+          "include_extra_data",
+          "return_pre_palette",
+          "return_spritesheet",
+          "reference_image_count",
+          "return_non_bg_removed",
+          "upscale_output_factor",
+          "bypass_prompt_expansion",
+          "include_downloadable_data"
+        ]
       },
       "JSONValue": {
         "title": "JSONValue",

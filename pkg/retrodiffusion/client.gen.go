@@ -274,7 +274,7 @@ func (c *Client) GetInferenceJob(ctx context.Context, taskID uuid.UUID) (*TaskSt
 // Returns status, settings, billing, and freshly signed output URLs. Any active personal key from owning account may retrieve after key rotation.
 //
 //	GET /inferences/requests/{request_id}
-func (c *Client) GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (InferenceRequestResult, error) {
+func (c *Client) GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (*InferenceRequestResult, error) {
 	u := c.baseURL.JoinPath("inferences", "requests", requestID.String())
 	req := (&http.Request{
 		Header: http.Header{
@@ -310,7 +310,7 @@ func (c *Client) GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (
 				}
 			}
 
-			return out, nil
+			return &out, nil
 		default:
 			return nil, c.failed(ia, api.NewErrUnknownContentType(rsp))
 		}

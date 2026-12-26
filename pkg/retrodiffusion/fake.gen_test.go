@@ -150,8 +150,8 @@ func (answering) GetInferenceJob(context.Context, uuid.UUID) (*TaskStatus, error
 	return new(TaskStatus), nil
 }
 
-func (answering) GetInferenceRequest(context.Context, uuid.UUID) (InferenceRequestResult, error) {
-	return nil, nil
+func (answering) GetInferenceRequest(context.Context, uuid.UUID) (*InferenceRequestResult, error) {
+	return new(InferenceRequestResult), nil
 }
 
 func (answering) GetBalance(context.Context) (*CreditsResponse, error) {

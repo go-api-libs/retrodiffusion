@@ -64,4 +64,19 @@ func main() {
 }
 ```
 
-A large result comes as links in `OutputURLs`, with `Base64Images` empty.
+### Example: Fetch a Large Picture
+
+A large result comes as links in `OutputURLs`, with `Base64Images` empty, so read `Base64Images` first and
+`OutputURLs` then. A link is good until `OutputURLExpiresAt`, 15 minutes on. Until `OutputsRetainedUntil`, 24 hours
+on, `GetInferenceRequest` reads the request again, with a fresh link to each of its outputs:
+
+```go
+kept, err := c.GetInferenceRequest(ctx, rsp.RequestID)
+if err != nil {
+	panic(err)
+}
+
+for _, out := range kept.Outputs {
+	fmt.Println(out.MediaType, "at", out.URL.String(), "until", out.URLExpiresAt)
+}
+```

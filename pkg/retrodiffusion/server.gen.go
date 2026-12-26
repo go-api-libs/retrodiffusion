@@ -18,7 +18,7 @@ import (
 type Service interface {
 	CreateInference(ctx context.Context, body InferenceRequest) (*Inference, error)
 	GetInferenceJob(ctx context.Context, taskID uuid.UUID) (*TaskStatus, error)
-	GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (InferenceRequestResult, error)
+	GetInferenceRequest(ctx context.Context, requestID uuid.UUID) (*InferenceRequestResult, error)
 	GetBalance(ctx context.Context) (*CreditsResponse, error)
 	ListAvailableStyles(ctx context.Context, params *ListAvailableStylesParams) (*StyleDescriptors, error)
 	CreateUserStyle(ctx context.Context, body CreateStyleRequest) (*Style, error)

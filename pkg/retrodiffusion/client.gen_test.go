@@ -683,6 +683,27 @@ func TestClient_Error(t *testing.T) {
 			}
 		})
 
+		t.Run("debug mode keeps an unknown member", func(t *testing.T) {
+			file := filepath.Join(t.TempDir(), "interactions.json")
+
+			c, err := NewClient(WithBaseURL(apitest.BodyServer(t, http.StatusOK, "application/json", apitest.WithUnknownMember(t, InferenceRequestResult{}, jsonOpts))), WithDebugFile(file))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if _, err := c.GetInferenceRequest(t.Context(), uuid.Nil()); err != nil {
+					t.Fatalf("debug mode decodes leniently: %v", err)
+				}
+			}
+
+			if ias, err := cassette.InteractionsReadFile(file); err != nil {
+				t.Fatal(err)
+			} else if len(ias) != 1 {
+				t.Fatalf("the debug file holds %d calls, want the one that failed to decode, once", len(ias))
+			}
+		})
+
 		t.Run("debug mode keeps a body it cannot decode", func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "interactions.json")
 
@@ -3065,27 +3086,6 @@ func TestClient_Interactions(t *testing.T) {
 
 	if out, err := c.CreateInference(apitest.OptionalAuth(ctx), InferenceRequest{
 		Prompt:                  "security officer (a soldier). A 34-year-old male human. Lean and wiry, with a posture that suggests he's always expecting something to break. He wears the standard grey-blue security fatigues, kept meticulously clean despite the dust of the colony. A thin, jagged scar running through his left eyebrow. He has a habit of clicking his tongue when he's impatient.",
-		PromptStyle:             PromptStyleRdProTopdown,
-		Width:                   128,
-		Height:                  128,
-		NumImages:               1,
-		RemoveBg:                new(true),
-		TileX:                   new(false),
-		TileY:                   new(false),
-		ReturnSpritesheet:       new(false),
-		BypassPromptExpansion:   new(false),
-		IncludeDownloadableData: new(false),
-		CheckCost:               new(true),
-		Async:                   new(false),
-		UploadOutputs:           new(false),
-	}); err != nil {
-		t.Fatalf("CreateInference: %v", err)
-	} else {
-		apitest.DecodedAsSent(t, "CreateInference", out, last.Body, jsonOpts)
-	}
-
-	if out, err := c.CreateInference(apitest.OptionalAuth(ctx), InferenceRequest{
-		Prompt:                  "security officer (a soldier). A 34-year-old male human. Lean and wiry, with a posture that suggests he's always expecting something to break. He wears the standard grey-blue security fatigues, kept meticulously clean despite the dust of the colony. A thin, jagged scar running through his left eyebrow. He has a habit of clicking his tongue when he's impatient.",
 		PromptStyle:             PromptStyleGameAssetrdFlux,
 		Width:                   64,
 		Height:                  64,
@@ -3126,6 +3126,12 @@ func TestClient_Interactions(t *testing.T) {
 		t.Fatal("CreateInference: expected error")
 	} else if _, ok := errors.AsType[*Error](err); !ok {
 		t.Fatalf("CreateInference: got: %T, want: *Error", err)
+	}
+
+	if out, err := c.GetInferenceRequest(ctx, uuid.MustParse("01234567-89ab-4cde-8f01-23456789abcd")); err != nil {
+		t.Fatalf("GetInferenceRequest: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "GetInferenceRequest", out, last.Body, jsonOpts)
 	}
 
 	if out, err := c.ListAvailableStyles(apitest.OptionalAuth(ctx), &ListAvailableStylesParams{}); err != nil {
