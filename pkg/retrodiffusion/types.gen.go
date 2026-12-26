@@ -19,11 +19,12 @@ var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
 		json.MarshalToFunc(jsonutil.URLMarshal),
-		json.MarshalToFunc(jsonutil.TimeMarshalIntUnix),
+		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at", "outputs_retained_until")),
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("created_at", "outputs_retained_until")),
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
-		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnix),
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalEmptyAsZero),
 	)),
 )
 
@@ -35,7 +36,7 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // It fails on a value of an enum the specification does not list, so that the API never sees one.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
 	json.MarshalToFunc(jsonutil.URLMarshal),
-	json.MarshalToFunc(jsonutil.TimeMarshalIntUnix),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at", "outputs_retained_until")),
 	json.MarshalToFunc(api.KnownEnum[EditToolRequestDitherMode]),
 	json.MarshalToFunc(api.KnownEnum[PromptStyle]),
 )))
@@ -83,8 +84,54 @@ type CreateStyleRequest struct {
 
 // CreditsResponse defines a model
 type CreditsResponse struct {
-	Credits float64 `json:"credits,omitzero"`
-	Balance float64 `json:"balance,omitzero"`
+	Credits float64              `json:"credits,omitzero"`
+	Balance float64              `json:"balance,omitzero"`
+	Usage   CreditsResponseUsage `json:"usage,omitzero"`
+}
+
+// CreditsResponseUsage defines a model
+type CreditsResponseUsage struct {
+	Free                   CreditsResponseUsageFree  `json:"free"`
+	Plan                   *struct{}                 `json:"plan"`
+	Balance                float64                   `json:"balance"`
+	Slots                  CreditsResponseUsageSlots `json:"slots"`
+	PlansEnabled           bool                      `json:"plans_enabled"`
+	Last30DaysBalanceSpend float64                   `json:"last_30_days_balance_spend"`
+}
+
+// CreditsResponseUsageFree defines a model
+type CreditsResponseUsageFree struct {
+	Enabled             bool                           `json:"enabled"`
+	UnitsLeftPct        int                            `json:"units_left_pct"`
+	Grants              CreditsResponseUsageFreeGrants `json:"grants"`
+	CanClaim            bool                           `json:"can_claim"`
+	ClaimReason         string                         `json:"claim_reason"`
+	NextClaimAt         time.Time                      `json:"next_claim_at"`
+	FreeClaimExample    FreeClaimExample               `json:"free_claim_example"`
+	DailyClaimReminder  bool                           `json:"daily_claim_reminder"`
+	FirstClaimPopupSeen bool                           `json:"first_claim_popup_seen"`
+	WhatsNewPlansSeen   bool                           `json:"whats_new_plans_seen"`
+}
+
+// CreditsResponseUsageFreeGrant defines a model
+type CreditsResponseUsageFreeGrant struct {
+	ExpiresAt time.Time `json:"expires_at"`
+	LeftPct   int       `json:"left_pct"`
+}
+
+// CreditsResponseUsageFreeGrants defines a model
+type CreditsResponseUsageFreeGrants []CreditsResponseUsageFreeGrant
+
+// CreditsResponseUsageSlots defines a model
+type CreditsResponseUsageSlots struct {
+	Web CreditsUsageSlotsAPI `json:"web"`
+	API CreditsUsageSlotsAPI `json:"api"`
+}
+
+// CreditsUsageSlotsAPI defines a model
+type CreditsUsageSlotsAPI struct {
+	InUse int `json:"in_use"`
+	Limit int `json:"limit"`
 }
 
 // DeleteUserStyleOkJSONResponse defines a model
@@ -207,6 +254,12 @@ type Errors struct {
 	Detail ErrorDetails `json:"detail,omitzero"`
 }
 
+// FreeClaimExample defines a model
+type FreeClaimExample struct {
+	Model  string `json:"model"`
+	Images int    `json:"images"`
+}
+
 // Inference defines a model
 type Inference struct {
 	CreatedAt   time.Time `json:"created_at"`
@@ -222,6 +275,8 @@ type Inference struct {
 	CreditCost           int        `json:"credit_cost,omitzero"`
 	OutputImages         []struct{} `json:"output_images,omitzero"`
 	RemainingCredits     int        `json:"remaining_credits,omitzero"`
+	WouldUse             string     `json:"would_use,omitzero"`
+	BalanceCostIfBalance float64    `json:"balance_cost_if_balance,omitzero"`
 }
 
 // InferenceRequest defines a model
@@ -286,12 +341,14 @@ const (
 	ModelRdPlus Model = "rd_plus"
 	ModelRdPro  Model = "rd_pro"
 	ModelRdMini Model = "rd_mini"
+	ModelRdLite Model = "rd_lite"
+	ModelRdCore Model = "rd_core"
 )
 
 // Valid indicates whether the value is a known member of the Model enum.
 func (e Model) Valid() bool {
 	switch e {
-	case ModelRdFast, ModelRdPlus, ModelRdPro, ModelRdMini:
+	case ModelRdFast, ModelRdPlus, ModelRdPro, ModelRdMini, ModelRdLite, ModelRdCore:
 		return true
 	default:
 		return false
@@ -420,12 +477,52 @@ const (
 	PromptStyleCraftverseT7                                                    PromptStyle = "craftverse__t7"
 	PromptStyleRdPlusNoStyle                                                   PromptStyle = "rd_plus__no_style"
 	PromptStyleNoStylerdFlux                                                   PromptStyle = "no_style:rd_flux"
+	PromptStyleRdLiteDefault                                                   PromptStyle = "rd_lite__default"
+	PromptStyleRdCoreDefault                                                   PromptStyle = "rd_core__default"
+	PromptStyleRdCraftItem                                                     PromptStyle = "rd_craft__item"
+	PromptStyleRdCraftTexture                                                  PromptStyle = "rd_craft__texture"
+	PromptStyleRdLitePainterly                                                 PromptStyle = "rd_lite__painterly"
+	PromptStyleRdCorePainterly                                                 PromptStyle = "rd_core__painterly"
+	PromptStyleRdCraftBlock                                                    PromptStyle = "rd_craft__block"
+	PromptStyleRdLiteSimple                                                    PromptStyle = "rd_lite__simple"
+	PromptStyleRdCoreSimple                                                    PromptStyle = "rd_core__simple"
+	PromptStyleRdLiteFantasy                                                   PromptStyle = "rd_lite__fantasy"
+	PromptStyleRdCoreFantasy                                                   PromptStyle = "rd_core__fantasy"
+	PromptStyleRdCraftMob                                                      PromptStyle = "rd_craft__mob"
+	PromptStyleRdLiteHorror                                                    PromptStyle = "rd_lite__horror"
+	PromptStyleRdCoreHorror                                                    PromptStyle = "rd_core__horror"
+	PromptStyleRdCraftItemModel                                                PromptStyle = "rd_craft__item_model"
+	PromptStyleRdCraftBlockModel                                               PromptStyle = "rd_craft__block_model"
+	PromptStyleRdCoreScifi                                                     PromptStyle = "rd_core__scifi"
+	PromptStyleRdLiteScifi                                                     PromptStyle = "rd_lite__scifi"
+	PromptStyleRdLiteIsometric                                                 PromptStyle = "rd_lite__isometric"
+	PromptStyleRdCoreIsometric                                                 PromptStyle = "rd_core__isometric"
+	PromptStyleRdLiteTopdown                                                   PromptStyle = "rd_lite__topdown"
+	PromptStyleRdCoreTopdown                                                   PromptStyle = "rd_core__topdown"
+	PromptStyleRdCorePlatformer                                                PromptStyle = "rd_core__platformer"
+	PromptStyleRdLitePlatformer                                                PromptStyle = "rd_lite__platformer"
+	PromptStyleRdAdvancedAnimationRotate                                       PromptStyle = "rd_advanced_animation__rotate"
+	PromptStyleRdLiteDungeonMap                                                PromptStyle = "rd_lite__dungeon_map"
+	PromptStyleRdCoreDungeonMap                                                PromptStyle = "rd_core__dungeon_map"
+	PromptStyleRdLiteSpritesheet                                               PromptStyle = "rd_lite__spritesheet"
+	PromptStyleRdCoreSpritesheet                                               PromptStyle = "rd_core__spritesheet"
+	PromptStyleRdCoreHexagonalTiles                                            PromptStyle = "rd_core__hexagonal_tiles"
+	PromptStyleRdLiteHexagonalTiles                                            PromptStyle = "rd_lite__hexagonal_tiles"
+	PromptStyleRdLiteFpsWeapon                                                 PromptStyle = "rd_lite__fps_weapon"
+	PromptStyleRdCoreFpsWeapon                                                 PromptStyle = "rd_core__fps_weapon"
+	PromptStyleRdCoreTypography                                                PromptStyle = "rd_core__typography"
+	PromptStyleRdLiteTypography                                                PromptStyle = "rd_lite__typography"
+	PromptStyleRdLiteUIPanel                                                   PromptStyle = "rd_lite__ui_panel"
+	PromptStyleRdCoreUIPanel                                                   PromptStyle = "rd_core__ui_panel"
+	PromptStyleRdCoreInventoryItems                                            PromptStyle = "rd_core__inventory_items"
+	PromptStyleRdProMaterials                                                  PromptStyle = "rd_pro__materials"
+	PromptStyleRdProLayers                                                     PromptStyle = "rd_pro__layers"
 )
 
 // Valid indicates whether the value is a known member of the PromptStyle enum.
 func (e PromptStyle) Valid() bool {
 	switch e {
-	case PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux:
+	case PromptStyleRdAnimation8DirRotation, PromptStyleRdAnimationAnyAnimation, PromptStyleRdAnimationBigAnimation, PromptStyleRdAdvancedAnimationCustomAction, PromptStyleRdProDefault, PromptStyleRdProDefaultCopy1784901263973, PromptStyleRdTileTileset, PromptStyleRdAnimationLargeWalkingIdle, PromptStyleRdProPainterly, PromptStyleRdTileTilesetAdvanced, PromptStyleRdAdvancedAnimationWalking, PromptStyleRdAdvancedAnimationIdle, PromptStyleRdProSimple, PromptStyleRdTileSingleTile, PromptStyleRdAnimationFourAngleWalkingIdle, PromptStyleRdProFantasy, PromptStyleRdAnimationFourAngleWalking, PromptStyleRdAdvancedAnimationJump, PromptStyleRdTileTileVariation, PromptStyleRdAnimationBattleSprites, PromptStyleRdAdvancedAnimationCrouch, PromptStyleRdProHorror, PromptStyleRdAnimationSmallSprites, PromptStyleRdTileTileObject, PromptStyleRdAdvancedAnimationAttack, PromptStyleRdTileSceneObject, PromptStyleRdProScifi, PromptStyleRdAnimationVfx, PromptStyleRdAdvancedAnimationDestroy, PromptStyleRdProIsometric, PromptStyleRdAdvancedAnimationSubtleMotion, PromptStyleRdProTopdown, PromptStyleRdProPlatformer, PromptStyleRdProDungeonMap, PromptStyleRdProSpritesheet, PromptStyleRdProHexagonalTiles, PromptStyleRdProFpsWeapon, PromptStyleRdProTypography, PromptStyleRdProUIPanel, PromptStyleRdProInventoryItems, PromptStyleRdAnimationDinoki, PromptStyleAnimationrdAnimated2564by4V3000013000, PromptStyleRdProPixelate, PromptStyleRdProEdit, PromptStyleRdProDefaultCopy1782957236125, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986, PromptStyleRdProDefaultCopy1782957236125Copy1786939279986Copy1786990902501, PromptStyleRdPlusDefault, PromptStyleDefaultrdFlux, PromptStyleSimplerdFlux, PromptStyleDetailedrdFlux, PromptStyleRdPlusRetro, PromptStyleRetrordFlux, PromptStyleRdPlusWatercolor, PromptStyleGameAssetrdFlux, PromptStylePortraitrdFlux, PromptStyleRdPlusTextured, PromptStyleRdPlusCartoon, PromptStyleTexturerdFlux, PromptStyleRdPlusUIElement, PromptStyleUIElementrdFlux, PromptStyleItemSheet, PromptStyleRdPlusItemSheet, PromptStyleCharacterTurnaroundrdFlux, PromptStyleRdPlusCharacterTurnaround, PromptStyleRdFast1Bit, PromptStyleRdPlusEnvironment, PromptStyleRdMiniFastLowRes, PromptStyleRdFastLowRes, PromptStyleRdMiniFastMcItem, PromptStyleRdPlusIsometric, PromptStyleRdFastMcItem, PromptStyleRdMiniFastMcTexture, PromptStyleRdPlusIsometricAsset, PromptStyleRdFastMcTexture, PromptStyleRdMiniClassic, PromptStyleRdMiniTopdownItem, PromptStyleRdPlusTopdownMap, PromptStyleRdMiniLowRes, PromptStyleRdPlusTopdownAsset, PromptStyleRdMiniSkillIcon, PromptStyleRdPlusTopdownItem, PromptStyleRdPlusClassic, PromptStyleRdMiniMcItem, PromptStyleRdMiniMcTexture, PromptStyleRdPlusSkillIcon, PromptStyleRdPlusLowRes, PromptStyleRdPlusMcItem, PromptStyleRdPlusMcTexture, PromptStyleCraftverseT7, PromptStyleRdPlusNoStyle, PromptStyleNoStylerdFlux, PromptStyleRdLiteDefault, PromptStyleRdCoreDefault, PromptStyleRdCraftItem, PromptStyleRdCraftTexture, PromptStyleRdLitePainterly, PromptStyleRdCorePainterly, PromptStyleRdCraftBlock, PromptStyleRdLiteSimple, PromptStyleRdCoreSimple, PromptStyleRdLiteFantasy, PromptStyleRdCoreFantasy, PromptStyleRdCraftMob, PromptStyleRdLiteHorror, PromptStyleRdCoreHorror, PromptStyleRdCraftItemModel, PromptStyleRdCraftBlockModel, PromptStyleRdCoreScifi, PromptStyleRdLiteScifi, PromptStyleRdLiteIsometric, PromptStyleRdCoreIsometric, PromptStyleRdLiteTopdown, PromptStyleRdCoreTopdown, PromptStyleRdCorePlatformer, PromptStyleRdLitePlatformer, PromptStyleRdAdvancedAnimationRotate, PromptStyleRdLiteDungeonMap, PromptStyleRdCoreDungeonMap, PromptStyleRdLiteSpritesheet, PromptStyleRdCoreSpritesheet, PromptStyleRdCoreHexagonalTiles, PromptStyleRdLiteHexagonalTiles, PromptStyleRdLiteFpsWeapon, PromptStyleRdCoreFpsWeapon, PromptStyleRdCoreTypography, PromptStyleRdLiteTypography, PromptStyleRdLiteUIPanel, PromptStyleRdCoreUIPanel, PromptStyleRdCoreInventoryItems, PromptStyleRdProMaterials, PromptStyleRdProLayers:
 		return true
 	default:
 		return false
@@ -455,6 +552,10 @@ type Style struct {
 	SupportsReferenceImages bool        `json:"supports_reference_images,omitzero"`
 	ExamplePrompt           string      `json:"example_prompt,omitzero"`
 	GroupID                 string      `json:"group_id,omitzero"`
+	PromptRequirement       string      `json:"prompt_requirement,omitzero"`
+	SupportsFramesDuration  bool        `json:"supports_frames_duration,omitzero"`
+	SupportsLastFrameImage  bool        `json:"supports_last_frame_image,omitzero"`
+	SupportsLoopAnimation   bool        `json:"supports_loop_animation,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
@@ -497,12 +598,13 @@ const (
 	TabTabanimation         Tab = "tab:animation"
 	TabTabadvancedAnimation Tab = "tab:advanced-animation"
 	TabTabtileset           Tab = "tab:tileset"
+	TabTabblockgame         Tab = "tab:blockgame"
 )
 
 // Valid indicates whether the value is a known member of the Tab enum.
 func (e Tab) Valid() bool {
 	switch e {
-	case TabTabimage, TabTabanimation, TabTabadvancedAnimation, TabTabtileset:
+	case TabTabimage, TabTabanimation, TabTabadvancedAnimation, TabTabtileset, TabTabblockgame:
 		return true
 	default:
 		return false

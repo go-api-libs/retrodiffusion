@@ -457,12 +457,160 @@
         "type": "object",
         "properties": {
           "credits": {
-            "type": "number"
+            "type": "number",
+            "example": 50
           },
           "balance": {
-            "type": "number"
+            "type": "number",
+            "format": "double",
+            "example": 0.204
+          },
+          "usage": {
+            "$ref": "#/components/schemas/CreditsResponseUsage"
           }
         }
+      },
+      "CreditsResponseUsage": {
+        "type": "object",
+        "properties": {
+          "free": {
+            "$ref": "#/components/schemas/CreditsResponseUsageFree"
+          },
+          "plan": {
+            "type": "null"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double",
+            "example": 0.2
+          },
+          "slots": {
+            "$ref": "#/components/schemas/CreditsResponseUsageSlots"
+          },
+          "plans_enabled": {
+            "type": "boolean"
+          },
+          "last_30_days_balance_spend": {
+            "type": "number",
+            "format": "double",
+            "example": 0.0
+          }
+        },
+        "required": [
+          "free",
+          "plan",
+          "balance",
+          "slots",
+          "plans_enabled",
+          "last_30_days_balance_spend"
+        ]
+      },
+      "CreditsResponseUsageFree": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "units_left_pct": {
+            "type": "integer",
+            "example": 33
+          },
+          "grants": {
+            "$ref": "#/components/schemas/CreditsResponseUsageFreeGrants"
+          },
+          "can_claim": {
+            "type": "boolean"
+          },
+          "claim_reason": {
+            "type": "string",
+            "example": "free_claim_already_today"
+          },
+          "next_claim_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-27T00:00:00+00:00"
+          },
+          "free_claim_example": {
+            "$ref": "#/components/schemas/FreeClaimExample"
+          },
+          "daily_claim_reminder": {
+            "type": "boolean"
+          },
+          "first_claim_popup_seen": {
+            "type": "boolean"
+          },
+          "whats_new_plans_seen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "units_left_pct",
+          "grants",
+          "can_claim",
+          "claim_reason",
+          "next_claim_at",
+          "free_claim_example",
+          "daily_claim_reminder",
+          "first_claim_popup_seen",
+          "whats_new_plans_seen"
+        ]
+      },
+      "CreditsResponseUsageFreeGrant": {
+        "type": "object",
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-12-29T12:03:16.669083+00:00"
+          },
+          "left_pct": {
+            "type": "integer",
+            "example": 100
+          }
+        },
+        "required": [
+          "expires_at",
+          "left_pct"
+        ]
+      },
+      "CreditsResponseUsageFreeGrants": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/CreditsResponseUsageFreeGrant"
+        }
+      },
+      "CreditsResponseUsageSlots": {
+        "type": "object",
+        "properties": {
+          "web": {
+            "$ref": "#/components/schemas/CreditsUsageSlotsAPI"
+          },
+          "api": {
+            "$ref": "#/components/schemas/CreditsUsageSlotsAPI"
+          }
+        },
+        "required": [
+          "web",
+          "api"
+        ]
+      },
+      "CreditsUsageSlotsAPI": {
+        "type": "object",
+        "properties": {
+          "in_use": {
+            "type": "integer",
+            "example": 0
+          },
+          "limit": {
+            "type": "integer",
+            "example": 2
+          }
+        },
+        "required": [
+          "in_use",
+          "limit"
+        ]
       },
       "DeleteUserStyleOkJSONResponse": {
         "type": "object",
@@ -699,6 +847,23 @@
           }
         }
       },
+      "FreeClaimExample": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "example": "RD Lite"
+          },
+          "images": {
+            "type": "integer",
+            "example": 5
+          }
+        },
+        "required": [
+          "model",
+          "images"
+        ]
+      },
       "Inference": {
         "type": "object",
         "properties": {
@@ -759,6 +924,15 @@
           "remaining_credits": {
             "type": "integer",
             "example": 0
+          },
+          "would_use": {
+            "type": "string",
+            "example": "balance"
+          },
+          "balance_cost_if_balance": {
+            "type": "number",
+            "format": "double",
+            "example": 0.1
           }
         },
         "required": [
@@ -921,7 +1095,9 @@
           "rd_fast",
           "rd_plus",
           "rd_pro",
-          "rd_mini"
+          "rd_mini",
+          "rd_lite",
+          "rd_core"
         ],
         "example": "rd_pro"
       },
@@ -1062,7 +1238,47 @@
           "rd_plus__mc_texture",
           "craftverse__t7",
           "rd_plus__no_style",
-          "no_style:rd_flux"
+          "no_style:rd_flux",
+          "rd_lite__default",
+          "rd_core__default",
+          "rd_craft__item",
+          "rd_craft__texture",
+          "rd_lite__painterly",
+          "rd_core__painterly",
+          "rd_craft__block",
+          "rd_lite__simple",
+          "rd_core__simple",
+          "rd_lite__fantasy",
+          "rd_core__fantasy",
+          "rd_craft__mob",
+          "rd_lite__horror",
+          "rd_core__horror",
+          "rd_craft__item_model",
+          "rd_craft__block_model",
+          "rd_core__scifi",
+          "rd_lite__scifi",
+          "rd_lite__isometric",
+          "rd_core__isometric",
+          "rd_lite__topdown",
+          "rd_core__topdown",
+          "rd_core__platformer",
+          "rd_lite__platformer",
+          "rd_advanced_animation__rotate",
+          "rd_lite__dungeon_map",
+          "rd_core__dungeon_map",
+          "rd_lite__spritesheet",
+          "rd_core__spritesheet",
+          "rd_core__hexagonal_tiles",
+          "rd_lite__hexagonal_tiles",
+          "rd_lite__fps_weapon",
+          "rd_core__fps_weapon",
+          "rd_core__typography",
+          "rd_lite__typography",
+          "rd_lite__ui_panel",
+          "rd_core__ui_panel",
+          "rd_core__inventory_items",
+          "rd_pro__materials",
+          "rd_pro__layers"
         ],
         "example": "rd_animation__8_dir_rotation"
       },
@@ -1138,8 +1354,27 @@
             "example": "An orange cat playing with a blue ball of yarn"
           },
           "group_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "example": "RD Animation"
+          },
+          "prompt_requirement": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "image"
+          },
+          "supports_frames_duration": {
+            "type": "boolean"
+          },
+          "supports_last_frame_image": {
+            "type": "boolean"
+          },
+          "supports_loop_animation": {
+            "type": "boolean"
           }
         }
       },
@@ -1169,7 +1404,8 @@
           "tab:image",
           "tab:animation",
           "tab:advanced-animation",
-          "tab:tileset"
+          "tab:tileset",
+          "tab:blockgame"
         ],
         "example": "tab:advanced-animation"
       },
