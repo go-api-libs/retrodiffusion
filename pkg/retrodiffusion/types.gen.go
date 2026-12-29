@@ -869,7 +869,7 @@ type Style struct {
 	MinHeight               int         `json:"min_height,omitzero"`
 	MaxHeight               int         `json:"max_height,omitzero"`
 	MaxNumberOfImages       int         `json:"max_number_of_images,omitzero"`
-	RequireInputImage       bool        `json:"require_input_image,omitzero"`
+	RequireInputImage       *bool       `json:"require_input_image,omitzero"`
 	SupportsReferenceImages bool        `json:"supports_reference_images,omitzero"`
 	ExamplePrompt           string      `json:"example_prompt,omitzero"`
 	GroupID                 string      `json:"group_id,omitzero"`
