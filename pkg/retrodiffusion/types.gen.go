@@ -22,11 +22,45 @@ import (
 var jsonOpts = json.JoinOptions(
 	json.RejectUnknownMembers(true),
 	json.WithMarshalers(json.JoinMarshalers(
+		json.MarshalToFunc(func(enc *jsontext.Encoder, v Inference) error {
+			type plain Inference
+			others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+			return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+				json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at")),
+				others,
+			)))
+		}),
+		json.MarshalToFunc(func(enc *jsontext.Encoder, v InferenceRequestResult) error {
+			type plain InferenceRequestResult
+			others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+			return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+				json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at")),
+				json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("updated_at")),
+				others,
+			)))
+		}),
 		json.MarshalToFunc(jsonutil.URLMarshal),
-		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
+		json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "url_expires_at")),
 	)),
 	json.WithUnmarshalers(json.JoinUnmarshalers(
-		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
+		json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *Inference) error {
+			type plain Inference
+			others, _ := json.GetOption(dec.Options(), json.WithUnmarshalers)
+			return json.UnmarshalDecode(dec, (*plain)(v), json.WithUnmarshalers(json.JoinUnmarshalers(
+				json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("created_at")),
+				others,
+			)))
+		}),
+		json.UnmarshalFromFunc(func(dec *jsontext.Decoder, v *InferenceRequestResult) error {
+			type plain InferenceRequestResult
+			others, _ := json.GetOption(dec.Options(), json.WithUnmarshalers)
+			return json.UnmarshalDecode(dec, (*plain)(v), json.WithUnmarshalers(json.JoinUnmarshalers(
+				json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("created_at")),
+				json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("updated_at")),
+				others,
+			)))
+		}),
+		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalIntUnixFor("completed_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "url_expires_at")),
 		json.UnmarshalFromFunc(jsonutil.URLUnmarshal),
 		json.UnmarshalFromFunc(jsonutil.TimeUnmarshalEmptyAsZero),
 	)),
@@ -39,9 +73,27 @@ var jsonOptsLenient = json.JoinOptions(jsonOpts, json.RejectUnknownMembers(false
 // jsonOptsRequest is jsonOpts for a request body.
 // It fails on a value of an enum the specification does not list, so that the API never sees one.
 var jsonOptsRequest = json.JoinOptions(jsonOpts, json.WithMarshalers(json.JoinMarshalers(
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v Inference) error {
+		type plain Inference
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at")),
+			others,
+		)))
+	}),
+	json.MarshalToFunc(func(enc *jsontext.Encoder, v InferenceRequestResult) error {
+		type plain InferenceRequestResult
+		others, _ := json.GetOption(enc.Options(), json.WithMarshalers)
+		return json.MarshalEncode(enc, plain(v), json.WithMarshalers(json.JoinMarshalers(
+			json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("created_at")),
+			json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("updated_at")),
+			others,
+		)))
+	}),
 	json.MarshalToFunc(jsonutil.URLMarshal),
-	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "created_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "updated_at", "url_expires_at")),
+	json.MarshalToFunc(jsonutil.TimeMarshalIntUnixFor("completed_at", "output_url_expires_at", "outputs_retained_until", "retained_until", "url_expires_at")),
 	json.MarshalToFunc(api.KnownEnum[EditToolRequestDitherMode]),
+	json.MarshalToFunc(api.KnownEnum[LowPolyEstimateRequestOperation]),
 	json.MarshalToFunc(api.KnownEnum[PromptStyle]),
 )))
 
@@ -51,6 +103,20 @@ type ListAvailableStylesParams struct {
 	Model Model
 	// Only the styles of this tab of the website: image, animation, advanced animation or tileset. Every tab's where left out.
 	Tab Tab
+}
+
+// GenerateLowPolyModelParams holds the query parameters for GenerateLowPolyModel.
+type GenerateLowPolyModelParams struct {
+	// A key of the caller's own for one paid call: sent again with the same key, the call returns the same job and is not charged twice.
+	IdempotencyKey string
+}
+
+// ListLowPolyModelsParams holds the query parameters for ListLowPolyModels.
+type ListLowPolyModelsParams struct {
+	// How many models at most, 1 to 100. 20 where left out.
+	Limit int
+	// Only the models older than the one of this id: the next page.
+	BeforeID string
 }
 
 // AsyncAccepted defines a model
@@ -642,6 +708,258 @@ type JSONValues []JSONValue
 
 // ListEditToolsOkJSONResponse defines a model
 type ListEditToolsOkJSONResponse []map[string]struct{}
+
+// A job taken on. Declared from the API's own specification: no paid call is recorded yet.
+type LowPolyAccepted struct {
+	Status    string `json:"status,omitzero"`
+	TaskID    string `json:"task_id"`
+	RequestID string `json:"request_id"`
+	AssetID   string `json:"asset_id"`
+	Operation string `json:"operation"`
+	// In dollars.
+	Cost       float64 `json:"cost"`
+	Size       int     `json:"size"`
+	SizeSource string  `json:"size_source,omitzero"`
+	Message    string  `json:"message"`
+}
+
+// LowPolyEstimate defines a model
+type LowPolyEstimate struct {
+	Operation  string `json:"operation"`
+	Size       int    `json:"size"`
+	SizeSource string `json:"size_source"`
+	// In dollars.
+	Cost        float64 `json:"cost"`
+	IncludesRig bool    `json:"includes_rig,omitzero"`
+	UsageHint   string  `json:"usage_hint,omitzero"`
+	// What the job would be paid from, or blocked where nothing covers it.
+	WouldUse             string  `json:"would_use,omitzero"`
+	BalanceCostIfBalance float64 `json:"balance_cost_if_balance,omitzero"`
+}
+
+// LowPolyEstimateRequest defines a model
+type LowPolyEstimateRequest struct {
+	// generate where left out.
+	Operation LowPolyEstimateRequestOperation `json:"operation,omitzero"`
+	// The model's largest dimension in texels. Left out, the API picks it from the prompt.
+	Size   *int   `json:"size,omitzero"`
+	Items  int    `json:"items,omitzero"`
+	Prompt string `json:"prompt,omitzero"`
+	// The model the job would be done on, for every operation but generate.
+	AssetID string `json:"asset_id,omitzero"`
+	// The style a generate is priced in.
+	Style string `json:"style,omitzero"`
+}
+
+// generate where left out.
+type LowPolyEstimateRequestOperation string
+
+const (
+	LowPolyEstimateRequestOperationGenerate LowPolyEstimateRequestOperation = "generate"
+	LowPolyEstimateRequestOperationRevise   LowPolyEstimateRequestOperation = "revise"
+	LowPolyEstimateRequestOperationAnimate  LowPolyEstimateRequestOperation = "animate"
+	LowPolyEstimateRequestOperationSplit    LowPolyEstimateRequestOperation = "split"
+	LowPolyEstimateRequestOperationRerig    LowPolyEstimateRequestOperation = "rerig"
+	LowPolyEstimateRequestOperationExtend   LowPolyEstimateRequestOperation = "extend"
+	LowPolyEstimateRequestOperationPopulate LowPolyEstimateRequestOperation = "populate"
+	LowPolyEstimateRequestOperationEdit     LowPolyEstimateRequestOperation = "edit"
+	LowPolyEstimateRequestOperationRemove   LowPolyEstimateRequestOperation = "remove"
+)
+
+// Valid indicates whether the value is a known member of the LowPolyEstimateRequestOperation enum.
+func (e LowPolyEstimateRequestOperation) Valid() bool {
+	switch e {
+	case LowPolyEstimateRequestOperationGenerate, LowPolyEstimateRequestOperationRevise, LowPolyEstimateRequestOperationAnimate, LowPolyEstimateRequestOperationSplit, LowPolyEstimateRequestOperationRerig, LowPolyEstimateRequestOperationExtend, LowPolyEstimateRequestOperationPopulate, LowPolyEstimateRequestOperationEdit, LowPolyEstimateRequestOperationRemove:
+		return true
+	default:
+		return false
+	}
+}
+
+// A file to download. Declared from the API's own specification: none is recorded yet.
+type LowPolyExport struct {
+	Target      string `json:"target"`
+	Version     int    `json:"version"`
+	URL         string `json:"url"`
+	Filename    string `json:"filename"`
+	ContentType string `json:"content_type"`
+}
+
+// LowPolyExportRequest defines a model
+type LowPolyExportRequest struct {
+	// What to export as, one of the pricing's export_targets: godot, unity, unreal, web and blender give a .glb.
+	Target string `json:"target"`
+	// The newest where left out.
+	Version   int    `json:"version,omitzero"`
+	Animation string `json:"animation,omitzero"`
+}
+
+// LowPolyExportTarget defines a model
+type LowPolyExportTarget struct {
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Group          string `json:"group"`
+	Extension      string `json:"extension"`
+	NeedsAnimation bool   `json:"needs_animation"`
+}
+
+// LowPolyExportTargets defines a model
+type LowPolyExportTargets []LowPolyExportTarget
+
+// A model asked for: a prompt, reference images, or both. Declared from the API's own specification.
+type LowPolyGenerateRequest struct {
+	// At most 250 characters.
+	Prompt string `json:"prompt,omitzero"`
+	// rd_lowpoly__detailed where left out.
+	Style string `json:"style,omitzero"`
+	// The model's largest dimension in texels: 16, 32, 64, 128 or 256. Left out, the API picks it from the prompt.
+	Size *int `json:"size,omitzero"`
+	// Up to 4 pictures, each base64 or a data URI.
+	ReferenceImages []string `json:"reference_images,omitzero"`
+	// The asset ids of finished models of the account to build into this one. Images and models together: at most 4.
+	ReferenceModels []string `json:"reference_models,omitzero"`
+	// A palette image, base64: the model uses only its colours.
+	InputPalette string `json:"input_palette,omitzero"`
+	// A key of the caller's own, as the Idempotency-Key header is.
+	CustomID string `json:"custom_id,omitzero"`
+	// Of a scene: one tile in texels.
+	ChunkSize int `json:"chunk_size,omitzero"`
+	// Of a scene: how tall a character is in texels.
+	PlayerHeight int `json:"player_height,omitzero"`
+	// Of a scene: one storey in texels.
+	LayerHeight int `json:"layer_height,omitzero"`
+}
+
+// A job as it stands. Declared from the API's own specification: none is recorded yet.
+type LowPolyJob struct {
+	Status    TaskStatusStatus `json:"status"`
+	TaskID    string           `json:"task_id"`
+	Operation string           `json:"operation,omitzero"`
+	AssetID   string           `json:"asset_id,omitzero"`
+	CreatedAt time.Time        `json:"created_at,omitzero"`
+	UpdatedAt time.Time        `json:"updated_at,omitzero"`
+	// A low-poly model and its versions. Declared from the API's own specification: none is recorded yet.
+	Result LowPolyModel `json:"result,omitzero"`
+	// The name of the animation added or changed.
+	Animation string `json:"animation,omitzero"`
+	// The models a split made.
+	Pieces LowPolyModels `json:"pieces,omitzero"`
+	// Why it failed.
+	Err map[string]JSONValue `json:"error,omitzero"`
+}
+
+// unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
+// records.
+func (v *LowPolyJob) unknownEnum() bool {
+	return v.Status != "" && !v.Status.Valid()
+}
+
+// A low-poly model and its versions. Declared from the API's own specification: none is recorded yet.
+type LowPolyModel struct {
+	AssetID string `json:"asset_id"`
+	Status  string `json:"status"`
+	Prompt  string `json:"prompt,omitzero"`
+	Style   string `json:"style"`
+	// Its largest dimension in texels.
+	Size       int    `json:"size"`
+	SizeSource string `json:"size_source"`
+	// model, or kit for a scene.
+	Kind         string               `json:"kind,omitzero"`
+	Err          string               `json:"error,omitzero"`
+	CreatedAt    time.Time            `json:"created_at,omitzero"`
+	UpdatedAt    time.Time            `json:"updated_at,omitzero"`
+	InferenceID  string               `json:"inference_id,omitzero"`
+	Versions     LowPolyModelVersions `json:"versions,omitzero"`
+	ActiveTaskID string               `json:"active_task_id,omitzero"`
+}
+
+// LowPolyModelPage defines a model
+type LowPolyModelPage struct {
+	Items LowPolyModels `json:"items"`
+	// What to ask the next page with, where there is one.
+	NextBeforeID string `json:"next_before_id,omitzero"`
+}
+
+// LowPolyModelVersion defines a model
+type LowPolyModelVersion struct {
+	Number       int       `json:"number"`
+	Kind         string    `json:"kind"`
+	Prompt       string    `json:"prompt,omitzero"`
+	CreatedAt    time.Time `json:"created_at,omitzero"`
+	RenderURL    string    `json:"render_url"`
+	TurntableURL string    `json:"turntable_url,omitzero"`
+	SceneURL     string    `json:"scene_url,omitzero"`
+	Animations   []string  `json:"animations,omitzero"`
+	Rigged       bool      `json:"rigged,omitzero"`
+	// Its measures, such as size_px and triangles.
+	Stats map[string]JSONValue `json:"stats,omitzero"`
+}
+
+// LowPolyModelVersions defines a model
+type LowPolyModelVersions []LowPolyModelVersion
+
+// LowPolyModels defines a model
+type LowPolyModels []LowPolyModel
+
+// Dollars by operation (generate, revise, animate, split, rerig), then by size.
+type LowPolyPrices map[string]map[string]float64
+
+// What low-poly models cost and may be: declared from the API's own specification.
+type LowPolyPricing struct {
+	// The sizes a model may have: its largest dimension in texels.
+	Sizes       []int `json:"sizes"`
+	DefaultSize int   `json:"default_size"`
+	// Dollars by operation (generate, revise, animate, split, rerig), then by size.
+	Prices  LowPolyPrices `json:"prices"`
+	RigCost float64       `json:"rig_cost,omitzero"`
+	// How heavy a job is by operation, then by size.
+	UsageHints LowPolyUsageHints `json:"usage_hints,omitzero"`
+	Styles     LowPolyStyles     `json:"styles"`
+	// How many characters a prompt may have.
+	PromptMax          int                  `json:"prompt_max,omitzero"`
+	MaxReferenceImages int                  `json:"max_reference_images,omitzero"`
+	ExportTargets      LowPolyExportTargets `json:"export_targets"`
+	SceneExportTargets LowPolyExportTargets `json:"scene_export_targets,omitzero"`
+}
+
+// LowPolySize defines a model
+type LowPolySize struct {
+	Size       int     `json:"size"`
+	Source     string  `json:"source"`
+	Confidence float64 `json:"confidence,omitzero"`
+	// What generating at this size takes in the standard styles, in dollars.
+	Price float64 `json:"price"`
+}
+
+// LowPolySizeRequest defines a model
+type LowPolySizeRequest struct {
+	Prompt string `json:"prompt"`
+	Style  string `json:"style,omitzero"`
+}
+
+// LowPolyStyle defines a model
+type LowPolyStyle struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Appearance  string `json:"appearance,omitzero"`
+	// standard, lite or scene.
+	Tier string `json:"tier,omitzero"`
+	// Dollars by operation (generate, revise, animate, split, rerig), then by size.
+	Prices       LowPolyPrices `json:"prices"`
+	BannerText   string        `json:"banner_text,omitzero"`
+	BannerColor  string        `json:"banner_color,omitzero"`
+	ShowNewBadge bool          `json:"show_new_badge,omitzero"`
+	UsageHint    string        `json:"usage_hint,omitzero"`
+	// How heavy a job is by operation, then by size.
+	UsageHints LowPolyUsageHints `json:"usage_hints,omitzero"`
+}
+
+// LowPolyStyles defines a model
+type LowPolyStyles []LowPolyStyle
+
+// How heavy a job is by operation, then by size.
+type LowPolyUsageHints map[string]map[string]string
 
 // Model defines a model
 type Model string

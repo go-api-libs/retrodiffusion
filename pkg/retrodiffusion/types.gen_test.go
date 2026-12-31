@@ -22,6 +22,16 @@ func TestEnums_Valid(t *testing.T) {
 		t.Errorf("EditToolRequestDitherMode(%v): valid, though no member", "not a member")
 	}
 
+	for _, v := range []LowPolyEstimateRequestOperation{LowPolyEstimateRequestOperationGenerate, LowPolyEstimateRequestOperationRevise, LowPolyEstimateRequestOperationAnimate, LowPolyEstimateRequestOperationSplit, LowPolyEstimateRequestOperationRerig, LowPolyEstimateRequestOperationExtend, LowPolyEstimateRequestOperationPopulate, LowPolyEstimateRequestOperationEdit, LowPolyEstimateRequestOperationRemove} {
+		if !v.Valid() {
+			t.Errorf("LowPolyEstimateRequestOperation %v: not valid", v)
+		}
+	}
+
+	if LowPolyEstimateRequestOperation("not a member").Valid() {
+		t.Errorf("LowPolyEstimateRequestOperation(%v): valid, though no member", "not a member")
+	}
+
 	for _, v := range []Model{ModelRdFast, ModelRdPlus, ModelRdPro, ModelRdMini, ModelRdLite, ModelRdCore} {
 		if !v.Valid() {
 			t.Errorf("Model %v: not valid", v)

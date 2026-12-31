@@ -5,7 +5,7 @@
 
 <h3 align="center">A Go client for the Retro Diffusion API</h3>
 
-A client for version 1 of the [Retro Diffusion](https://www.retrodiffusion.ai) API, which generates pixel art: images, animations and tilesets, in the style asked for. It also edits pictures, repairs pixel art and manages styles of your own.
+A client for version 1 of the [Retro Diffusion](https://www.retrodiffusion.ai) API, which generates pixel art: images, animations and tilesets, in the style asked for. It also edits pictures, repairs pixel art, manages styles of your own, and builds low-poly 3D models with pixel-art textures.
 
 ## Features
 
@@ -15,6 +15,8 @@ A client for version 1 of the [Retro Diffusion](https://www.retrodiffusion.ai) A
 - **Asynchronous requests**: a request with `Async` is answered with a `TaskID`, which `GetInferenceJob` asks for.
 - **Large results**: a picture too large to answer with comes as a link in `OutputURLs`, good for 15 minutes, and
   `GetInferenceRequest` reads a request again for 24 hours, with a fresh link to each of its outputs.
+- **Low-poly 3D models**: `GenerateLowPolyModel` starts a job that builds one, `GetLowPolyJob` asks for it, and
+  `ExportLowPolyModel` gives the model as a `.glb` or another file. `EstimateLowPolyCost` says what a job would take.
 - **Errors**: a `*retrodiffusion.Error` holds what the API says went wrong, in each of the shapes it says it in.
 - **A fake for tests**: package `retrodiffusiontest` starts a server that answers as your test says, and a client that
   calls it.
@@ -106,6 +108,61 @@ for _, out := range kept.Outputs {
 	fmt.Println(out.MediaType, "at", out.URL.String(), "until", out.URLExpiresAt)
 }
 ```
+
+### Example: Build a Low-Poly 3D Model
+
+A model is built by a job that takes minutes: ask what it would take, start it, poll the job, and export the model
+as a file. Starting one is paid for; the estimate, the poll and the export are free. A model's size is its largest
+dimension in texels, and the API picks it from the prompt where it is left out:
+
+```go
+ask := retrodiffusion.LowPolyGenerateRequest{
+	Prompt: "a mossy stone well with a little wooden roof",
+	Style:  "rd_lowpoly__detailed_lite",
+}
+
+price, err := c.EstimateLowPolyCost(ctx, retrodiffusion.LowPolyEstimateRequest{
+	Operation: "generate", Prompt: ask.Prompt, Style: ask.Style,
+})
+if err != nil {
+	panic(err)
+}
+
+fmt.Printf("size %d for $%.2f\n", price.Size, price.Cost)
+
+// The key makes the call safe to send again: the same key returns the same job, charged once.
+job, err := c.GenerateLowPolyModel(ctx, &retrodiffusion.GenerateLowPolyModelParams{IdempotencyKey: "well-1"}, ask)
+if err != nil {
+	panic(err)
+}
+
+for {
+	now, err := c.GetLowPolyJob(ctx, job.TaskID)
+	if err != nil {
+		panic(err)
+	}
+
+	if now.Status == retrodiffusion.TaskStatusStatusFailed {
+		panic(fmt.Sprint("the job failed and was refunded: ", now.Error))
+	}
+
+	if now.Status == retrodiffusion.TaskStatusStatusSucceeded {
+		break
+	}
+
+	time.Sleep(15 * time.Second)
+}
+
+// godot, unity, unreal, web and blender all give a .glb; GetLowPolyPricing lists every target.
+file, err := c.ExportLowPolyModel(ctx, job.AssetID, retrodiffusion.LowPolyExportRequest{Target: "web"})
+if err != nil {
+	panic(err)
+}
+
+fmt.Println(file.Filename, "at", file.URL)
+```
+
+`GetLowPolyModel` reads a model again with its versions, and `ListLowPolyModels` lists the account's, newest first.
 
 ## Additional Information
 

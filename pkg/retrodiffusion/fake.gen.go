@@ -87,6 +87,46 @@ func (UnimplementedService) GetServiceStatus(context.Context) (*StatusResponse, 
 	return nil, unimplemented("GetServiceStatus")
 }
 
+// GetLowPolyPricing answers 501 Not Implemented.
+func (UnimplementedService) GetLowPolyPricing(context.Context) (*LowPolyPricing, error) {
+	return nil, unimplemented("GetLowPolyPricing")
+}
+
+// SuggestLowPolySize answers 501 Not Implemented.
+func (UnimplementedService) SuggestLowPolySize(context.Context, LowPolySizeRequest) (*LowPolySize, error) {
+	return nil, unimplemented("SuggestLowPolySize")
+}
+
+// EstimateLowPolyCost answers 501 Not Implemented.
+func (UnimplementedService) EstimateLowPolyCost(context.Context, LowPolyEstimateRequest) (*LowPolyEstimate, error) {
+	return nil, unimplemented("EstimateLowPolyCost")
+}
+
+// GenerateLowPolyModel answers 501 Not Implemented.
+func (UnimplementedService) GenerateLowPolyModel(context.Context, *GenerateLowPolyModelParams, LowPolyGenerateRequest) (*LowPolyAccepted, error) {
+	return nil, unimplemented("GenerateLowPolyModel")
+}
+
+// GetLowPolyJob answers 501 Not Implemented.
+func (UnimplementedService) GetLowPolyJob(context.Context, string) (*LowPolyJob, error) {
+	return nil, unimplemented("GetLowPolyJob")
+}
+
+// ListLowPolyModels answers 501 Not Implemented.
+func (UnimplementedService) ListLowPolyModels(context.Context, *ListLowPolyModelsParams) (*LowPolyModelPage, error) {
+	return nil, unimplemented("ListLowPolyModels")
+}
+
+// GetLowPolyModel answers 501 Not Implemented.
+func (UnimplementedService) GetLowPolyModel(context.Context, string) (*LowPolyModel, error) {
+	return nil, unimplemented("GetLowPolyModel")
+}
+
+// ExportLowPolyModel answers 501 Not Implemented.
+func (UnimplementedService) ExportLowPolyModel(context.Context, string, LowPolyExportRequest) (*LowPolyExport, error) {
+	return nil, unimplemented("ExportLowPolyModel")
+}
+
 // unimplemented is the error an operation of [UnimplementedService] answers with.
 func unimplemented(op string) error {
 	return server.NewError(http.StatusNotImplemented, errors.New(op+" is not implemented by the fake"))

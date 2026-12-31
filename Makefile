@@ -5,7 +5,10 @@
 .NOTPARALLEL:
 MAKEFLAGS += --no-print-directory
 
-CLEAN_FILES := cover.out
+BINARY := bin/docs$(shell go env GOEXE)
+PKG    := ./cmd/docs/
+
+CLEAN_FILES := bin cover.out
 
 # remove deletes files and directories: with rm, or with PowerShell on
 # Windows, which may have no rm.
@@ -32,7 +35,7 @@ endif
 PATH_SEP := $(if $(findstring ;,$(PATH)),;,:)
 export PATH := $(TOOL_BIN)$(PATH_SEP)$(PATH)
 
-.PHONY: all ci ready lint vet vuln test test-race cover format fix tidy deps generate verify doc tools clean
+.PHONY: all ci ready build run lint vet vuln test test-race cover format fix tidy deps generate verify doc tools clean
 
 # ci, plus the checks that need the network.
 all: ci vuln
@@ -41,7 +44,14 @@ all: ci vuln
 ci: ready verify
 
 # After any code change. Needs no network beyond the module cache.
-ready: generate fix vet test-race
+ready: generate fix vet test-race build
+
+build:
+	go build -o $(BINARY) $(PKG)
+
+# ARGS passes flags through, e.g. `make run ARGS=-debug`.
+run: build
+	"$(BINARY)" $(ARGS) | loggo stream
 
 lint:
 	golangci-lint run
@@ -103,4 +113,5 @@ clean:
 	$(call remove,$(CLEAN_FILES))
 
 # Named, not matched: one added since this was generated is not read yet, and one deleted is skipped.
+-include mk/docs.mk
 -include mk/record.mk

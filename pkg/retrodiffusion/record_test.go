@@ -69,6 +69,8 @@ func TestRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	recordLowPoly(t, c)
+
 	id := os.Getenv(requestIDEnv)
 	if id == "" {
 		t.Logf("%s is not set: the request read again is left as it was recorded", requestIDEnv)
@@ -94,6 +96,53 @@ func TestRecord(t *testing.T) {
 	}
 }
 
+// noSuch is the id of no model and of no job.
+const noSuch = "00000000-0000-4000-8000-000000000000"
+
+// recordLowPoly makes the low-poly calls that cost nothing: what models take, the size a prompt asks for, what one
+// would take in a standard style and in a Lite one, the account's models, and a model and a job there are not.
+func recordLowPoly(t *testing.T, c *Client) {
+	t.Helper()
+
+	ctx := t.Context()
+
+	pricing, err := c.GetLowPolyPricing(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(pricing.Styles) == 0 || len(pricing.ExportTargets) == 0 {
+		t.Error("the pricing lists no styles or no export targets, and an empty list says nothing of what one holds")
+	}
+
+	if _, err := c.SuggestLowPolySize(ctx, LowPolySizeRequest{Prompt: prompt}); err != nil {
+		t.Error(err)
+	}
+
+	for _, style := range []string{"rd_lowpoly__detailed", "rd_lowpoly__blocky_lite"} {
+		if _, err := c.EstimateLowPolyCost(ctx, LowPolyEstimateRequest{Operation: "generate", Prompt: prompt, Style: style}); err != nil {
+			t.Error(err)
+		}
+	}
+
+	if _, err := c.EstimateLowPolyCost(ctx, LowPolyEstimateRequest{Operation: "generate", Prompt: prompt, Size: new(256)}); err != nil {
+		t.Error(err)
+	}
+
+	// only that there is a list is kept: whatever it holds is the account's
+	if _, err := c.ListLowPolyModels(ctx, &ListLowPolyModelsParams{Limit: 1, BeforeID: noSuch}); err != nil {
+		t.Error(err)
+	}
+
+	if _, err := c.GetLowPolyModel(ctx, noSuch); err == nil {
+		t.Error("a model there is not was answered with one")
+	}
+
+	if _, err := c.GetLowPolyJob(ctx, noSuch); err == nil {
+		t.Error("a job there is not was answered with one")
+	}
+}
+
 // forgetFree removes the recordings of the calls TestRecord makes, so that each is in the file once, as this run
 // answered it: every call that is not a picture drawn, but for the request read again where this run reads none.
 func forgetFree(t *testing.T) {
@@ -107,6 +156,11 @@ func forgetFree(t *testing.T) {
 	kept := slices.DeleteFunc(ias, func(ia *cassette.Interaction) bool {
 		if strings.Contains(ia.Request.URL.Path, "/inferences/requests/") {
 			return os.Getenv(requestIDEnv) != ""
+		}
+
+		switch ia.Request.URL.Path {
+		case "/v1/lowpoly/estimate", "/v1/lowpoly/size":
+			return true
 		}
 
 		return ia.Request.Method == http.MethodGet || asksPrice(ia.Request.Body)

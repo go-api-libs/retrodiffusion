@@ -347,6 +347,182 @@
           }
         }
       }
+    },
+    "/lowpoly/pricing": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        }
+      ],
+      "get": {
+        "summary": "Low-poly prices, styles, limits and export targets",
+        "operationId": "GetLowPolyPricing",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyPricing"
+          }
+        }
+      }
+    },
+    "/lowpoly/size": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        }
+      ],
+      "post": {
+        "summary": "Suggest a low-poly model's size from its prompt (free)",
+        "operationId": "SuggestLowPolySize",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/SuggestLowPolySize"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolySize"
+          }
+        }
+      }
+    },
+    "/lowpoly/estimate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        }
+      ],
+      "post": {
+        "summary": "Estimate a low-poly job's cost (no run)",
+        "operationId": "EstimateLowPolyCost",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/EstimateLowPolyCost"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyEstimate"
+          },
+          "404": {
+            "$ref": "#/components/responses/LowPolyNotFound"
+          }
+        }
+      }
+    },
+    "/lowpoly/generate": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        },
+        {
+          "$ref": "#/components/parameters/Idempotency-Key"
+        }
+      ],
+      "post": {
+        "summary": "Start building a low-poly 3D model (paid, asynchronous)",
+        "operationId": "GenerateLowPolyModel",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/GenerateLowPolyModel"
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/LowPolyAccepted"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/lowpoly/tasks/{task_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        },
+        {
+          "$ref": "#/components/parameters/lowpoly_task_id"
+        }
+      ],
+      "get": {
+        "summary": "Poll a low-poly job",
+        "operationId": "GetLowPolyJob",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyJob"
+          },
+          "404": {
+            "$ref": "#/components/responses/LowPolyNotFound"
+          }
+        }
+      }
+    },
+    "/lowpoly/assets": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        },
+        {
+          "$ref": "#/components/parameters/limit"
+        },
+        {
+          "$ref": "#/components/parameters/before_id"
+        }
+      ],
+      "get": {
+        "summary": "List the account's low-poly models, newest first",
+        "operationId": "ListLowPolyModels",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyModelPage"
+          }
+        }
+      }
+    },
+    "/lowpoly/assets/{asset_id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        },
+        {
+          "$ref": "#/components/parameters/asset_id"
+        }
+      ],
+      "get": {
+        "summary": "Read a low-poly model",
+        "operationId": "GetLowPolyModel",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyModel"
+          },
+          "404": {
+            "$ref": "#/components/responses/LowPolyNotFound"
+          }
+        }
+      }
+    },
+    "/lowpoly/assets/{asset_id}/export": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/X-Rd-Token"
+        },
+        {
+          "$ref": "#/components/parameters/asset_id"
+        }
+      ],
+      "post": {
+        "summary": "Export a low-poly model as a file to download (free)",
+        "operationId": "ExportLowPolyModel",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/ExportLowPolyModel"
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LowPolyExport"
+          },
+          "404": {
+            "$ref": "#/components/responses/LowPolyNotFound"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1374,6 +1550,654 @@
           }
         }
       },
+      "LowPolyAccepted": {
+        "description": "A job taken on. Declared from the API's own specification: no paid call is recorded yet.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "cost": {
+            "description": "In dollars.",
+            "type": "number"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "size_source": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "request_id",
+          "asset_id",
+          "operation",
+          "cost",
+          "size",
+          "message"
+        ]
+      },
+      "LowPolyEstimate": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "type": "string",
+            "example": "generate"
+          },
+          "size": {
+            "type": "integer",
+            "example": 256
+          },
+          "size_source": {
+            "type": "string",
+            "example": "auto"
+          },
+          "cost": {
+            "description": "In dollars.",
+            "type": "number",
+            "format": "double",
+            "example": 3.0
+          },
+          "includes_rig": {
+            "type": "boolean"
+          },
+          "usage_hint": {
+            "type": "string",
+            "example": "heavy"
+          },
+          "would_use": {
+            "description": "What the job would be paid from, or blocked where nothing covers it.",
+            "type": "string",
+            "example": "blocked"
+          },
+          "balance_cost_if_balance": {
+            "type": "number",
+            "format": "double",
+            "example": 3.0
+          }
+        },
+        "required": [
+          "operation",
+          "size",
+          "size_source",
+          "cost"
+        ]
+      },
+      "LowPolyEstimateRequest": {
+        "type": "object",
+        "properties": {
+          "operation": {
+            "$ref": "#/components/schemas/LowPolyEstimateRequestOperation"
+          },
+          "size": {
+            "description": "The model's largest dimension in texels. Left out, the API picks it from the prompt.",
+            "type": "integer",
+            "example": 256
+          },
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          },
+          "prompt": {
+            "type": "string",
+            "example": "a harbour at dawn"
+          },
+          "asset_id": {
+            "description": "The model the job would be done on, for every operation but generate.",
+            "type": "string"
+          },
+          "style": {
+            "description": "The style a generate is priced in.",
+            "type": "string",
+            "example": "rd_lowpoly__detailed"
+          }
+        }
+      },
+      "LowPolyEstimateRequestOperation": {
+        "description": "generate where left out.",
+        "type": "string",
+        "enum": [
+          "generate",
+          "revise",
+          "animate",
+          "split",
+          "rerig",
+          "extend",
+          "populate",
+          "edit",
+          "remove"
+        ],
+        "example": "generate"
+      },
+      "LowPolyExport": {
+        "description": "A file to download. Declared from the API's own specification: none is recorded yet.",
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "version",
+          "url",
+          "filename",
+          "content_type"
+        ]
+      },
+      "LowPolyExportRequest": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "description": "What to export as, one of the pricing's export_targets: godot, unity, unreal, web and blender give a .glb.",
+            "type": "string"
+          },
+          "version": {
+            "description": "The newest where left out.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "animation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ]
+      },
+      "LowPolyExportTarget": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "godot"
+          },
+          "name": {
+            "type": "string",
+            "example": "Godot"
+          },
+          "group": {
+            "type": "string",
+            "example": "Game engines"
+          },
+          "extension": {
+            "type": "string",
+            "example": "glb"
+          },
+          "needs_animation": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "extension",
+          "needs_animation"
+        ]
+      },
+      "LowPolyExportTargets": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LowPolyExportTarget"
+        }
+      },
+      "LowPolyGenerateRequest": {
+        "description": "A model asked for: a prompt, reference images, or both. Declared from the API's own specification.",
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "description": "At most 250 characters.",
+            "type": "string"
+          },
+          "style": {
+            "description": "rd_lowpoly__detailed where left out.",
+            "type": "string"
+          },
+          "size": {
+            "description": "The model's largest dimension in texels: 16, 32, 64, 128 or 256. Left out, the API picks it from the prompt.",
+            "type": "integer"
+          },
+          "reference_images": {
+            "description": "Up to 4 pictures, each base64 or a data URI.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reference_models": {
+            "description": "The asset ids of finished models of the account to build into this one. Images and models together: at most 4.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "input_palette": {
+            "description": "A palette image, base64: the model uses only its colours.",
+            "type": "string"
+          },
+          "custom_id": {
+            "description": "A key of the caller's own, as the Idempotency-Key header is.",
+            "type": "string"
+          },
+          "chunk_size": {
+            "description": "Of a scene: one tile in texels.",
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 512
+          },
+          "player_height": {
+            "description": "Of a scene: how tall a character is in texels.",
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 128
+          },
+          "layer_height": {
+            "description": "Of a scene: one storey in texels.",
+            "type": "integer",
+            "minimum": 16,
+            "maximum": 256
+          }
+        }
+      },
+      "LowPolyJob": {
+        "description": "A job as it stands. Declared from the API's own specification: none is recorded yet.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TaskStatusStatus"
+          },
+          "task_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "result": {
+            "$ref": "#/components/schemas/LowPolyModel"
+          },
+          "animation": {
+            "description": "The name of the animation added or changed.",
+            "type": "string"
+          },
+          "pieces": {
+            "description": "The models a split made.",
+            "$ref": "#/components/schemas/LowPolyModels"
+          },
+          "error": {
+            "description": "Why it failed.",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "task_id"
+        ]
+      },
+      "LowPolyModel": {
+        "description": "A low-poly model and its versions. Declared from the API's own specification: none is recorded yet.",
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "size": {
+            "description": "Its largest dimension in texels.",
+            "type": "integer"
+          },
+          "size_source": {
+            "type": "string"
+          },
+          "kind": {
+            "description": "model, or kit for a scene.",
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "inference_id": {
+            "type": "string"
+          },
+          "versions": {
+            "$ref": "#/components/schemas/LowPolyModelVersions"
+          },
+          "active_task_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "asset_id",
+          "status",
+          "style",
+          "size",
+          "size_source"
+        ]
+      },
+      "LowPolyModelPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "$ref": "#/components/schemas/LowPolyModels"
+          },
+          "next_before_id": {
+            "description": "What to ask the next page with, where there is one.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "LowPolyModelVersion": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "render_url": {
+            "type": "string"
+          },
+          "turntable_url": {
+            "type": "string"
+          },
+          "scene_url": {
+            "type": "string"
+          },
+          "animations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rigged": {
+            "type": "boolean"
+          },
+          "stats": {
+            "description": "Its measures, such as size_px and triangles.",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JSONValue"
+            }
+          }
+        },
+        "required": [
+          "number",
+          "kind",
+          "render_url"
+        ]
+      },
+      "LowPolyModelVersions": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LowPolyModelVersion"
+        }
+      },
+      "LowPolyModels": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LowPolyModel"
+        }
+      },
+      "LowPolyPrices": {
+        "description": "Dollars by operation (generate, revise, animate, split, rerig), then by size.",
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double",
+            "example": 0.25
+          }
+        }
+      },
+      "LowPolyPricing": {
+        "description": "What low-poly models cost and may be: declared from the API's own specification.",
+        "type": "object",
+        "properties": {
+          "sizes": {
+            "description": "The sizes a model may have: its largest dimension in texels.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "example": 16
+            }
+          },
+          "default_size": {
+            "type": "integer",
+            "example": 64
+          },
+          "prices": {
+            "$ref": "#/components/schemas/LowPolyPrices"
+          },
+          "rig_cost": {
+            "type": "number",
+            "format": "double",
+            "example": 0.0
+          },
+          "usage_hints": {
+            "$ref": "#/components/schemas/LowPolyUsageHints"
+          },
+          "styles": {
+            "$ref": "#/components/schemas/LowPolyStyles"
+          },
+          "prompt_max": {
+            "description": "How many characters a prompt may have.",
+            "type": "integer",
+            "example": 250
+          },
+          "max_reference_images": {
+            "type": "integer",
+            "example": 4
+          },
+          "export_targets": {
+            "$ref": "#/components/schemas/LowPolyExportTargets"
+          },
+          "scene_export_targets": {
+            "$ref": "#/components/schemas/LowPolyExportTargets"
+          }
+        },
+        "required": [
+          "sizes",
+          "default_size",
+          "prices",
+          "styles",
+          "export_targets"
+        ]
+      },
+      "LowPolySize": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "integer",
+            "example": 256
+          },
+          "source": {
+            "type": "string",
+            "example": "jev"
+          },
+          "confidence": {
+            "type": "number",
+            "format": "double",
+            "example": 0.82
+          },
+          "price": {
+            "description": "What generating at this size takes in the standard styles, in dollars.",
+            "type": "number",
+            "format": "double",
+            "example": 3.0
+          }
+        },
+        "required": [
+          "size",
+          "source",
+          "price"
+        ]
+      },
+      "LowPolySizeRequest": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "example": "a harbour at dawn"
+          },
+          "style": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt"
+        ]
+      },
+      "LowPolyStyle": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "rd_lowpoly__detailed"
+          },
+          "name": {
+            "type": "string",
+            "example": "Detailed"
+          },
+          "description": {
+            "type": "string",
+            "example": "Free-form low-poly shapes (boxes, cylinders, spheres, extrusions) with hand-painted pixel textures."
+          },
+          "appearance": {
+            "type": "string",
+            "example": "complex"
+          },
+          "tier": {
+            "description": "standard, lite or scene.",
+            "type": "string",
+            "example": "standard"
+          },
+          "prices": {
+            "$ref": "#/components/schemas/LowPolyPrices"
+          },
+          "banner_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "banner_color": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "show_new_badge": {
+            "type": "boolean"
+          },
+          "usage_hint": {
+            "type": "string",
+            "example": "heavy"
+          },
+          "usage_hints": {
+            "$ref": "#/components/schemas/LowPolyUsageHints"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "prices"
+        ]
+      },
+      "LowPolyStyles": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/LowPolyStyle"
+        }
+      },
+      "LowPolyUsageHints": {
+        "description": "How heavy a job is by operation, then by size.",
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "heavy"
+          }
+        }
+      },
       "Model": {
         "type": [
           "string",
@@ -1992,6 +2816,96 @@
           }
         }
       },
+      "LowPolyAccepted": {
+        "description": "Job accepted",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyAccepted"
+            }
+          }
+        }
+      },
+      "LowPolyEstimate": {
+        "description": "Cost estimate",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyEstimate"
+            }
+          }
+        }
+      },
+      "LowPolyExport": {
+        "description": "Where to download the file",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyExport"
+            }
+          }
+        }
+      },
+      "LowPolyJob": {
+        "description": "The job as it stands",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyJob"
+            }
+          }
+        }
+      },
+      "LowPolyModel": {
+        "description": "The model",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyModel"
+            }
+          }
+        }
+      },
+      "LowPolyModelPage": {
+        "description": "A page of models",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyModelPage"
+            }
+          }
+        }
+      },
+      "LowPolyNotFound": {
+        "description": "No such model or job, or not the account's",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "LowPolyPricing": {
+        "description": "Prices, styles, limits and export targets",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyPricing"
+            }
+          }
+        }
+      },
+      "LowPolySize": {
+        "description": "The size the prompt asks for",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolySize"
+            }
+          }
+        }
+      },
       "NotFound": {
         "description": "Unknown, non-owned, or expired",
         "content": {
@@ -2127,10 +3041,55 @@
       }
     },
     "parameters": {
+      "Idempotency-Key": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "description": "A key of the caller's own for one paid call: sent again with the same key, the call returns the same job and is not charged twice.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "X-Rd-Token": {
         "name": "X-Rd-Token",
         "in": "header",
         "description": "API key, starting with rdpk-. Create one at https://www.retrodiffusion.ai/app/devtools.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "asset_id": {
+        "name": "asset_id",
+        "in": "path",
+        "description": "The id of a low-poly model of the account.",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "before_id": {
+        "name": "before_id",
+        "in": "query",
+        "description": "Only the models older than the one of this id: the next page.",
+        "schema": {
+          "type": "string",
+          "example": "00000000-0000-4000-8000-000000000000"
+        }
+      },
+      "limit": {
+        "name": "limit",
+        "in": "query",
+        "description": "How many models at most, 1 to 100. 20 where left out.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "lowpoly_task_id": {
+        "name": "task_id",
+        "in": "path",
+        "description": "The id of the low-poly job, as starting it returned.",
         "required": true,
         "schema": {
           "type": "string"
@@ -2224,6 +3183,26 @@
           }
         }
       },
+      "EstimateLowPolyCost": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyEstimateRequest"
+            }
+          }
+        }
+      },
+      "ExportLowPolyModel": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyExportRequest"
+            }
+          }
+        }
+      },
       "FixPixelArtNeural": {
         "required": true,
         "content": {
@@ -2244,12 +3223,32 @@
           }
         }
       },
+      "GenerateLowPolyModel": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolyGenerateRequest"
+            }
+          }
+        }
+      },
       "RunEditTool": {
         "required": true,
         "content": {
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/EditToolRequest"
+            }
+          }
+        }
+      },
+      "SuggestLowPolySize": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/LowPolySizeRequest"
             }
           }
         }
