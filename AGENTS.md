@@ -250,4 +250,5 @@ suggestion again is fine, and wanted, until the owner answers it.
 
 Open one when the work touches it.
 
+- [The API's own documents](AGENTS/documents.md)
 - [Recording](AGENTS/recording.md)

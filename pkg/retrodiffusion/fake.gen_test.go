@@ -137,6 +137,62 @@ func TestFake_Unimplemented(t *testing.T) {
 			t.Fatalf("got %v, want 501 Not Implemented", err)
 		}
 	})
+
+	t.Run("GetLowPolyPricing", func(t *testing.T) {
+		_, err := c.GetLowPolyPricing(t.Context())
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("SuggestLowPolySize", func(t *testing.T) {
+		_, err := c.SuggestLowPolySize(t.Context(), LowPolySizeRequest{})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("EstimateLowPolyCost", func(t *testing.T) {
+		_, err := c.EstimateLowPolyCost(t.Context(), LowPolyEstimateRequest{})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("GenerateLowPolyModel", func(t *testing.T) {
+		_, err := c.GenerateLowPolyModel(t.Context(), &GenerateLowPolyModelParams{IdempotencyKey: "sample"}, LowPolyGenerateRequest{})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("GetLowPolyJob", func(t *testing.T) {
+		_, err := c.GetLowPolyJob(t.Context(), "sample")
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("ListLowPolyModels", func(t *testing.T) {
+		_, err := c.ListLowPolyModels(t.Context(), &ListLowPolyModelsParams{Limit: 1, BeforeID: "sample"})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("GetLowPolyModel", func(t *testing.T) {
+		_, err := c.GetLowPolyModel(t.Context(), "sample")
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
+
+	t.Run("ExportLowPolyModel", func(t *testing.T) {
+		_, err := c.ExportLowPolyModel(t.Context(), "sample", LowPolyExportRequest{})
+		if e, ok := errors.AsType[*api.Error](err); !ok || e.StatusCode() != http.StatusNotImplemented {
+			t.Fatalf("got %v, want 501 Not Implemented", err)
+		}
+	})
 }
 
 // answering is a fake that answers each operation it can with success: a value of what the operation returns.
@@ -196,6 +252,38 @@ func (answering) FixPixelArtNeural(context.Context, PixelFixerRequest) (*PixelFi
 
 func (answering) GetServiceStatus(context.Context) (*StatusResponse, error) {
 	return new(StatusResponse), nil
+}
+
+func (answering) GetLowPolyPricing(context.Context) (*LowPolyPricing, error) {
+	return new(LowPolyPricing), nil
+}
+
+func (answering) SuggestLowPolySize(context.Context, LowPolySizeRequest) (*LowPolySize, error) {
+	return new(LowPolySize), nil
+}
+
+func (answering) EstimateLowPolyCost(context.Context, LowPolyEstimateRequest) (*LowPolyEstimate, error) {
+	return new(LowPolyEstimate), nil
+}
+
+func (answering) GenerateLowPolyModel(context.Context, *GenerateLowPolyModelParams, LowPolyGenerateRequest) (*LowPolyAccepted, error) {
+	return new(LowPolyAccepted), nil
+}
+
+func (answering) GetLowPolyJob(context.Context, string) (*LowPolyJob, error) {
+	return new(LowPolyJob), nil
+}
+
+func (answering) ListLowPolyModels(context.Context, *ListLowPolyModelsParams) (*LowPolyModelPage, error) {
+	return new(LowPolyModelPage), nil
+}
+
+func (answering) GetLowPolyModel(context.Context, string) (*LowPolyModel, error) {
+	return new(LowPolyModel), nil
+}
+
+func (answering) ExportLowPolyModel(context.Context, string, LowPolyExportRequest) (*LowPolyExport, error) {
+	return new(LowPolyExport), nil
 }
 
 // TestFake_Answered calls each operation a fake answers with success: the server must encode what the fake returns,
@@ -304,6 +392,54 @@ func TestFake_Answered(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
+
+	t.Run("GetLowPolyPricing", func(t *testing.T) {
+		if _, err := c.GetLowPolyPricing(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("SuggestLowPolySize", func(t *testing.T) {
+		if _, err := c.SuggestLowPolySize(t.Context(), LowPolySizeRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("EstimateLowPolyCost", func(t *testing.T) {
+		if _, err := c.EstimateLowPolyCost(t.Context(), LowPolyEstimateRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GenerateLowPolyModel", func(t *testing.T) {
+		if _, err := c.GenerateLowPolyModel(t.Context(), &GenerateLowPolyModelParams{IdempotencyKey: "sample"}, LowPolyGenerateRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetLowPolyJob", func(t *testing.T) {
+		if _, err := c.GetLowPolyJob(t.Context(), "sample"); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("ListLowPolyModels", func(t *testing.T) {
+		if _, err := c.ListLowPolyModels(t.Context(), &ListLowPolyModelsParams{Limit: 1, BeforeID: "sample"}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("GetLowPolyModel", func(t *testing.T) {
+		if _, err := c.GetLowPolyModel(t.Context(), "sample"); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("ExportLowPolyModel", func(t *testing.T) {
+		if _, err := c.ExportLowPolyModel(t.Context(), "sample", LowPolyExportRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	})
 }
 
 // TestFake_BadRequest sends each parameter the server parses a value it cannot read, every other one valid: the
@@ -324,6 +460,15 @@ func TestFake_BadRequest(t *testing.T) {
 	t.Run("GetInferenceRequest/request_id", func(t *testing.T) {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/inferences/requests/x", nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Fatalf("got %d, want 400 Bad Request", rec.Code)
+		}
+	})
+
+	t.Run("ListLowPolyModels/limit", func(t *testing.T) {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest("GET", "/v1/lowpoly/assets?limit=x", nil))
 
 		if rec.Code != http.StatusBadRequest {
 			t.Fatalf("got %d, want 400 Bad Request", rec.Code)

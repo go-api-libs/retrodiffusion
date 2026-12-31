@@ -1,0 +1,63 @@
+# Retro Diffusion
+
+> Retro Diffusion generates real, grid-aligned, palette-controlled pixel art — sprites, characters, animations, tilesets, Retro Craft assets, and low-poly 3D models. Designed by artists and held to artist-grade quality standards. Web app, developer API, and hosted MCP server. Free to start, no card needed; prepaid balance never expires.
+
+## Key facts
+
+- True pixel art: pixel-perfect grids, controlled palettes, transparent backgrounds, animation frames, and sprite sheets — not "pixel-art style" images with uneven grids.
+- Models: RD Lite (recommended for simple sprites, icons, quick drafts and variations: the RD Core styles in about 6 seconds at $0.05 per image, 12px to 512px in any aspect ratio, one reference image), RD Core (default on the website; about 90% of RD Pro quality at $0.10 per image, about 15–20 seconds, 12px to 512px, up to 9 reference images, best img2img and crisp tiny sprites), RD Pro (highest detail and complexity, up to 9 reference images, $0.18 per image, 12px to 256px), and Retro Craft (`rd_craft__*`: dedicated Minecraft-style and low-res game assets — $0.03 seamless 16–32px terrain/block textures and transparent item icons, $0.05 6-face blocks, and $0.50 rigged 3D mobs/items/blocks for Blockbench & Minecraft). RD Fast (replaced by RD Lite on the website), RD Plus (specialized styles) and the prompt-driven Animations styles are API and MCP only. Output sizes 12x12 up to 512x512.
+- 100+ styles: characters, isometric, top-down, platformer, 1-bit, Retro Craft / Minecraft items and seamless textures, UI elements, item sheets, character turnarounds, and more.
+- Animation (web app: Advanced Animations from a start frame; prompt-driven sprite animations via API/MCP only): walking, idle, jump, crouch, attack, custom actions, subtle motion, 8-direction rotation (from a prompt, or of an uploaded sprite); GIF or sprite-sheet output.
+- Tilesets: Wang/blob tilesets, tile variations, single tiles, seamless Retro Craft textures, and scene objects.
+- Low-Poly 3D models: real low-poly 3D models with hand-painted pixel-art textures from a prompt and/or reference images (16³ to 256³), which can be revised, animated (rigging is free), split into separate objects, recolored, and exported for Godot, Unity, Unreal, Blender, Blockbench, Minecraft, and the web. Low-Poly 3D Lite $0.10 flat; Standard from $0.25.
+- Generation Assistant: a chat on the canvas that plans and runs multi-step work (a sprite, then its animation; item sets; seamless tile variants; pixel-locked inpainting; edits; free local flip/crop/cleanup) with an exact price shown before anything is charged, plus automatic pixel QA and visual inspection. 2D by default; 3D models on request. Also available as an API.
+- Edit tools: inpainting (exact pixel restoration with `soft_inpaint=false` for zero-seam tile families and sprite states), image edit, outpainting, seamless tiling, background removal, palette conversion, color reduction, color style transfer, pixel correction, rotation, K-centroid downscaling.
+- Free Pixel Art Fixer (https://retrodiffusion.ai/tools/pixel-art-fixer): converts "pixel-style" AI output from any model into real, grid-aligned pixel art — detects the implied grid, snaps every cell to a true pixel, and restores clean edges. No sign-up, runs in the browser; also available in bulk on the API ($0.002 per call standard, $0.005 neural).
+- Pixel Art MCP Server (https://retrodiffusion.ai/mcp): hosted remote Streamable HTTP MCP server at https://mcp.retrodiffusion.ai/mcp with 41 typed tools and OAuth 2.1 (RFC 9728 + Dynamic Client Registration + PKCE S256) plus optional static Bearer API keys. One-click install for Cursor and VS Code, plus zero-config OAuth setup for Claude Code, Codex, Windsurf, and ChatGPT. Includes free cost estimates and free deterministic pixel QA alongside sprites, animations, tilesets, Retro Craft, and Low-Poly 3D.
+- Pricing: pay per generation (Retro Craft 2D $0.03; RD Lite $0.05 per image at any size; RD Core $0.10; RD Pro $0.18; Low-Poly 3D Lite $0.10 flat, Standard from $0.25); free cost estimation before you pay; free to start, no card needed. Pay as you go with a prepaid balance from $5 that never expires (+10% bonus on top-ups of $50 or more), or choose an optional monthly plan: Starter $10/mo, Creator $25/mo, Studio $60/mo (annual billing gets 2 months free: $100, $250, $600 per year). Plans work on the web app, API, and MCP server (2 concurrent API job slots). Commercial use of generated art is allowed. Details: https://retrodiffusion.ai/pricing
+- Made by Astropulse, a pixel artist with 7 years of freelance experience; used in production by studios and platforms including Replicate, Poe (Quora), and Scenario.
+
+## Pages
+
+- [Web app](https://retrodiffusion.ai/app): generate pixel art in the browser
+- [Pixel Art MCP Server](https://retrodiffusion.ai/mcp): hosted OAuth 2.1 MCP server (41 tools) with 1-click install for Cursor, VS Code, Claude Code, Codex, Windsurf, and ChatGPT
+- [Retro Craft](https://retrodiffusion.ai/retro-craft): Minecraft-style 2D textures, item icons, 6-face blocks, and rigged 3D mobs/models
+- [All pixel art styles](https://retrodiffusion.ai/styles/): browsable catalog of every style
+- [Pixel art tools](https://retrodiffusion.ai/tools/): AI and free editing tools
+- [Pixel Art Fixer](https://retrodiffusion.ai/tools/pixel-art-fixer): free, no-signup tool that converts fake "pixel-style" AI images into real, grid-aligned pixel art
+- [Palette Ramp Maker](https://retrodiffusion.ai/tools/palette-ramp-maker): free, open-source tool (MIT) that turns any pixel art palette into an interlocking 2D color ramp chart, optionally guided by a sprite
+- [Pricing](https://retrodiffusion.ai/pricing): pay-as-you-go balance and optional monthly/annual plans
+- [AI Low-Poly 3D generator](https://retrodiffusion.ai/ai-low-poly-3d-generator): low-poly 3D models with pixel-art textures
+- [PS1 3D model generator](https://retrodiffusion.ai/ps1-3d-model-generator): PS1-style retro 3D models
+- [AI pixel art animation generator](https://retrodiffusion.ai/ai-pixel-art-animation-generator): walk, idle, attack and custom animations
+- [AI sprite sheet generator](https://retrodiffusion.ai/ai-sprite-sheet-generator): game-ready sprite sheets
+- [AI tileset generator](https://retrodiffusion.ai/ai-tileset-generator): tilesets, tiles, and scene objects
+- [Blockbench AI generator](https://retrodiffusion.ai/blockbench-ai-generator): Blockbench and Minecraft models and textures
+- [Aseprite AI plugin](https://retrodiffusion.ai/aseprite-ai-plugin): Retro Diffusion Studio v2 native Rust + C++ Aseprite extension — offline RD Native (16x16–256x256, 8 styles) & RD Flow 64, local Qwen3-VL 4B, inpainting, Photo-to-Pixel Art, Cloud API tab, and built-in 46-tool local Aseprite MCP server (8 GB RAM + 8 GB VRAM)
+- [Retro Diffusion vs PixelLab](https://retrodiffusion.ai/compare/retro-diffusion-vs-pixellab): side-by-side comparison
+- [Retro Diffusion vs SpriteCook](https://retrodiffusion.ai/compare/retro-diffusion-vs-spritecook): side-by-side comparison
+- [Pixel art ideas](https://retrodiffusion.ai/pixel-art/): pixel art subjects with examples, sizes, and palettes
+- [Shared styles gallery](https://retrodiffusion.ai/gallery/): community styles shared by users
+- [RD Flow](https://retrodiffusion.ai/rd-flow): free open 64x64 pixel art generator
+- [Blog](https://retrodiffusion.ai/blog): guides and release notes
+- [How it works](https://retrodiffusion.ai/learn-more): models, tech, and FAQ
+- [User guide](https://retrodiffusion.ai/app/guide): every model, Retro Craft, the Generation Assistant, Low-Poly 3D, settings, and editing tools
+
+## Developers
+
+- [API reference](https://retrodiffusion.ai/app/guide/api): every endpoint, including Retro Craft, Low-Poly 3D models and assistant sessions
+- [Full agent API & craft spec (llms.txt)](https://raw.githubusercontent.com/Retro-Diffusion/api-examples/main/llms.txt): complete v2 endpoints, style catalog, costs, production craft guide, and pitfalls for AI agents
+- [API examples on GitHub](https://github.com/Retro-Diffusion/api-examples): Python and Node.js quickstarts
+- Default API base URL: https://api.retrodiffusion.ai/v2 (X-RD-Token authentication; generation returns a task to poll)
+- V1 compatibility base URL: https://api.retrodiffusion.ai/v1 (still supported; no retirement plan)
+- [Pixel Art MCP Server & setup](https://retrodiffusion.ai/mcp): hosted Streamable HTTP endpoint `https://mcp.retrodiffusion.ai/mcp` (41 typed tools, OAuth 2.1 automatic browser sign-in or optional `Authorization: Bearer <rdpk-key>`, guide resources, and workflow prompts for sprites, Retro Craft, animations, edit tools, pixel QA/prep, and Low-Poly 3D models; [GitHub repo & Claude Code / Cursor plugins](https://github.com/Retro-Diffusion/retro-diffusion-mcp))
+- Low-Poly 3D API: https://api.retrodiffusion.ai/v2/lowpoly (generate, revise, animate, split, re-rig, recolor, export)
+- Assistant API: https://api.retrodiffusion.ai/v1/assistant (conversational sessions with priced plans; $0.01 per message)
+- Hosted models: [Replicate](https://replicate.com/retro-diffusion), [Poe](https://poe.com/Retro-Diffusion-Core)
+
+## Community
+
+- [Discord](https://discord.gg/retrodiffusion)
+- [X / Twitter](https://x.com/RealAstropulse)
+- [YouTube](https://www.youtube.com/@realastropulse)
+- [itch.io](https://astropulse.itch.io)

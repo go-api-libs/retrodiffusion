@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"uuid"
 
 	"github.com/go-api-libs/api/server"
@@ -30,6 +31,14 @@ type Service interface {
 	FixPixelArtStandard(ctx context.Context, body PixelFixerRequest) (*PixelFixerResponse, error)
 	FixPixelArtNeural(ctx context.Context, body PixelFixerRequest) (*PixelFixerResponse, error)
 	GetServiceStatus(ctx context.Context) (*StatusResponse, error)
+	GetLowPolyPricing(ctx context.Context) (*LowPolyPricing, error)
+	SuggestLowPolySize(ctx context.Context, body LowPolySizeRequest) (*LowPolySize, error)
+	EstimateLowPolyCost(ctx context.Context, body LowPolyEstimateRequest) (*LowPolyEstimate, error)
+	GenerateLowPolyModel(ctx context.Context, params *GenerateLowPolyModelParams, body LowPolyGenerateRequest) (*LowPolyAccepted, error)
+	GetLowPolyJob(ctx context.Context, taskID string) (*LowPolyJob, error)
+	ListLowPolyModels(ctx context.Context, params *ListLowPolyModelsParams) (*LowPolyModelPage, error)
+	GetLowPolyModel(ctx context.Context, assetID string) (*LowPolyModel, error)
+	ExportLowPolyModel(ctx context.Context, assetID string, body LowPolyExportRequest) (*LowPolyExport, error)
 }
 
 // RegisterService registers a [Service] with an [*http.ServeMux].
@@ -518,6 +527,284 @@ func RegisterService(svc Service, mux *http.ServeMux, pathPrefix string) {
 
 		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
 	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/pricing")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetLowPolyPricing"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			res, err := svc.GetLowPolyPricing(ctx)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/size")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "SuggestLowPolySize"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			var body LowPolySizeRequest
+			if err := json.UnmarshalRead(r.Body, &body, jsonOpts); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.SuggestLowPolySize(ctx, body)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/estimate")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "EstimateLowPolyCost"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			var body LowPolyEstimateRequest
+			if err := json.UnmarshalRead(r.Body, &body, jsonOpts); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.EstimateLowPolyCost(ctx, body)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/generate")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "GenerateLowPolyModel"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parseGenerateLowPolyModelArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			var body LowPolyGenerateRequest
+			if err := json.UnmarshalRead(r.Body, &body, jsonOpts); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.GenerateLowPolyModel(ctx, &params, body)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusAccepted)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/tasks/{task_id}")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetLowPolyJob"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			taskID := r.PathValue("task_id")
+
+			res, err := svc.GetLowPolyJob(ctx, taskID)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/assets")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "ListLowPolyModels"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			params, err := parseListLowPolyModelsArgs(r)
+			if err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.ListLowPolyModels(ctx, &params)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/assets/{asset_id}")
+		l := slog.Default().With(slog.String("method", "GET"), slog.String("path", path), slog.String("function", "GetLowPolyModel"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			assetID := r.PathValue("asset_id")
+
+			res, err := svc.GetLowPolyModel(ctx, assetID)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("GET %s", path), handle)
+	}
+
+	{
+		path := fmt.Sprintf("%s%s", pathPrefix, "/lowpoly/assets/{asset_id}/export")
+		l := slog.Default().With(slog.String("method", "POST"), slog.String("path", path), slog.String("function", "ExportLowPolyModel"))
+
+		handle := func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			l.DebugContext(ctx, "called")
+
+			assetID := r.PathValue("asset_id")
+
+			var body LowPolyExportRequest
+			if err := json.UnmarshalRead(r.Body, &body, jsonOpts); err != nil {
+				msg := err.Error()
+				l.DebugContext(ctx, "Bad Request", slog.String("msg", msg))
+				http.Error(w, msg, http.StatusBadRequest)
+				return
+			}
+
+			res, err := svc.ExportLowPolyModel(ctx, assetID, body)
+			if err != nil {
+				writeError(ctx, l, w, err)
+				return
+			}
+
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+
+			if err := json.MarshalWrite(w, res, jsonOpts); err != nil {
+				l.ErrorContext(ctx, "marshal error", slog.String("error", err.Error()))
+				return
+			}
+
+			l.DebugContext(ctx, "success")
+		}
+
+		mux.HandleFunc(fmt.Sprintf("POST %s", path), handle)
+	}
 }
 
 // parseGetInferenceJobArgs reads the parameters of GetInferenceJob from req.
@@ -558,6 +845,33 @@ func parseListAvailableStylesArgs(req *http.Request) (params ListAvailableStyles
 
 	if s := query.Get("tab"); s != "" {
 		params.Tab = Tab(s)
+	}
+	return params, nil
+}
+
+// parseGenerateLowPolyModelArgs reads the parameters of GenerateLowPolyModel from req.
+func parseGenerateLowPolyModelArgs(req *http.Request) (params GenerateLowPolyModelParams, err error) {
+	if s := req.Header.Get("Idempotency-Key"); s != "" {
+		params.IdempotencyKey = s
+	}
+	return params, nil
+}
+
+// parseListLowPolyModelsArgs reads the parameters of ListLowPolyModels from req.
+func parseListLowPolyModelsArgs(req *http.Request) (params ListLowPolyModelsParams, err error) {
+	query := req.URL.Query()
+
+	if s := query.Get("limit"); s != "" {
+		v, err := strconv.Atoi(s)
+		if err != nil {
+			return params, fmt.Errorf("invalid limit: %w", err)
+		}
+
+		params.Limit = v
+	}
+
+	if s := query.Get("before_id"); s != "" {
+		params.BeforeID = s
 	}
 	return params, nil
 }

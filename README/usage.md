@@ -80,3 +80,58 @@ for _, out := range kept.Outputs {
 	fmt.Println(out.MediaType, "at", out.URL.String(), "until", out.URLExpiresAt)
 }
 ```
+
+### Example: Build a Low-Poly 3D Model
+
+A model is built by a job that takes minutes: ask what it would take, start it, poll the job, and export the model
+as a file. Starting one is paid for; the estimate, the poll and the export are free. A model's size is its largest
+dimension in texels, and the API picks it from the prompt where it is left out:
+
+```go
+ask := retrodiffusion.LowPolyGenerateRequest{
+	Prompt: "a mossy stone well with a little wooden roof",
+	Style:  "rd_lowpoly__detailed_lite",
+}
+
+price, err := c.EstimateLowPolyCost(ctx, retrodiffusion.LowPolyEstimateRequest{
+	Operation: "generate", Prompt: ask.Prompt, Style: ask.Style,
+})
+if err != nil {
+	panic(err)
+}
+
+fmt.Printf("size %d for $%.2f\n", price.Size, price.Cost)
+
+// The key makes the call safe to send again: the same key returns the same job, charged once.
+job, err := c.GenerateLowPolyModel(ctx, &retrodiffusion.GenerateLowPolyModelParams{IdempotencyKey: "well-1"}, ask)
+if err != nil {
+	panic(err)
+}
+
+for {
+	now, err := c.GetLowPolyJob(ctx, job.TaskID)
+	if err != nil {
+		panic(err)
+	}
+
+	if now.Status == retrodiffusion.TaskStatusStatusFailed {
+		panic(fmt.Sprint("the job failed and was refunded: ", now.Error))
+	}
+
+	if now.Status == retrodiffusion.TaskStatusStatusSucceeded {
+		break
+	}
+
+	time.Sleep(15 * time.Second)
+}
+
+// godot, unity, unreal, web and blender all give a .glb; GetLowPolyPricing lists every target.
+file, err := c.ExportLowPolyModel(ctx, job.AssetID, retrodiffusion.LowPolyExportRequest{Target: "web"})
+if err != nil {
+	panic(err)
+}
+
+fmt.Println(file.Filename, "at", file.URL)
+```
+
+`GetLowPolyModel` reads a model again with its versions, and `ListLowPolyModels` lists the account's, newest first.

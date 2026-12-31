@@ -159,7 +159,7 @@
 			"url": "https://api.retrodiffusion.ai/v1/styles/selector",
 			"header": {
 				"User-Agent": "Retro Diffusion API",
-				"X-Rd-Token": "**************"
+				"X-Rd-Token": "**********"
 			}
 		},
 		"response": {
@@ -250,46 +250,6 @@
 						"example_prompt": "a knight walking, his steps are heavy because of his armor"
 					},
 					{
-						"prompt_style": "rd_plus__default",
-						"name": "Default",
-						"description": "Clean pixel art style with bold colors and outlines",
-						"group_id": "RD Plus",
-						"required_model": "rd_plus",
-						"required_tab": "tab:image",
-						"min_width": 64,
-						"max_width": 384,
-						"min_height": 64,
-						"max_height": 384,
-						"max_number_of_images": 16,
-						"require_input_image": null,
-						"prompt_requirement": null,
-						"supports_reference_images": false,
-						"supports_frames_duration": false,
-						"supports_last_frame_image": false,
-						"supports_loop_animation": false,
-						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
-					},
-					{
-						"prompt_style": "rd_pro__default",
-						"name": "Default",
-						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
-						"group_id": "RD Pro",
-						"required_model": "rd_pro",
-						"required_tab": "tab:image",
-						"min_width": 12,
-						"max_width": 512,
-						"min_height": 12,
-						"max_height": 512,
-						"max_number_of_images": 16,
-						"require_input_image": null,
-						"prompt_requirement": null,
-						"supports_reference_images": true,
-						"supports_frames_duration": false,
-						"supports_last_frame_image": false,
-						"supports_loop_animation": false,
-						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
-					},
-					{
 						"prompt_style": "rd_lite__default",
 						"name": "Default",
 						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
@@ -344,6 +304,46 @@
 						"require_input_image": null,
 						"prompt_requirement": null,
 						"supports_reference_images": true,
+						"supports_frames_duration": false,
+						"supports_last_frame_image": false,
+						"supports_loop_animation": false,
+						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
+					},
+					{
+						"prompt_style": "rd_pro__default",
+						"name": "Default",
+						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
+						"group_id": "RD Pro",
+						"required_model": "rd_pro",
+						"required_tab": "tab:image",
+						"min_width": 12,
+						"max_width": 512,
+						"min_height": 12,
+						"max_height": 512,
+						"max_number_of_images": 16,
+						"require_input_image": null,
+						"prompt_requirement": null,
+						"supports_reference_images": true,
+						"supports_frames_duration": false,
+						"supports_last_frame_image": false,
+						"supports_loop_animation": false,
+						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
+					},
+					{
+						"prompt_style": "rd_plus__default",
+						"name": "Default",
+						"description": "Clean pixel art style with bold colors and outlines",
+						"group_id": "RD Plus",
+						"required_model": "rd_plus",
+						"required_tab": "tab:image",
+						"min_width": 64,
+						"max_width": 384,
+						"min_height": 64,
+						"max_height": 384,
+						"max_number_of_images": 16,
+						"require_input_image": null,
+						"prompt_requirement": null,
+						"supports_reference_images": false,
 						"supports_frames_duration": false,
 						"supports_last_frame_image": false,
 						"supports_loop_animation": false,
@@ -430,17 +430,17 @@
 						"example_prompt": null
 					},
 					{
-						"prompt_style": "rd_core__painterly",
+						"prompt_style": "rd_pro__painterly",
 						"name": "Painterly",
 						"description": "Almost brush-like style with minimal outlines or anti-aliasing. Clean vibrant color palettes and beautiful details",
-						"group_id": "RD Core",
-						"required_model": "rd_core",
+						"group_id": "RD Pro",
+						"required_model": "rd_pro",
 						"required_tab": "tab:image",
-						"min_width": 16,
+						"min_width": 12,
 						"max_width": 512,
-						"min_height": 16,
+						"min_height": 12,
 						"max_height": 512,
-						"max_number_of_images": 4,
+						"max_number_of_images": 16,
 						"require_input_image": null,
 						"prompt_requirement": null,
 						"supports_reference_images": true,
@@ -594,7 +594,7 @@
 			"url": "https://api.retrodiffusion.ai/v1/inferences/credits",
 			"header": {
 				"User-Agent": "Retro Diffusion API",
-				"X-Rd-Token": "**************"
+				"X-Rd-Token": "**********"
 			}
 		},
 		"response": {
@@ -604,20 +604,20 @@
 			},
 			"body": {
 				"credits": 50,
-				"balance": 0.10399999999999998,
+				"balance": 0.003999999999999976,
 				"usage": {
 					"free": {
 						"enabled": true,
 						"units_left_pct": 33,
 						"grants": [
 							{
-								"expires_at": "2026-12-29T12:03:16.669083+00:00",
+								"expires_at": "2027-01-03T15:58:35.267575+00:00",
 								"left_pct": 100
 							}
 						],
 						"can_claim": false,
 						"claim_reason": "free_claim_already_today",
-						"next_claim_at": "2026-12-27T00:00:00+00:00",
+						"next_claim_at": "2027-01-01T00:00:00+00:00",
 						"free_claim_example": {
 							"model": "RD Lite",
 							"images": 5
@@ -627,7 +627,7 @@
 						"whats_new_plans_seen": true
 					},
 					"plan": null,
-					"balance": 0.1,
+					"balance": 0.0,
 					"slots": {
 						"web": {
 							"in_use": 0,
@@ -639,7 +639,7 @@
 						}
 					},
 					"plans_enabled": true,
-					"last_30_days_balance_spend": 0.1
+					"last_30_days_balance_spend": 0.2
 				}
 			}
 		}
@@ -651,7 +651,7 @@
 			"header": {
 				"Content-Type": "application/json",
 				"User-Agent": "Retro Diffusion API",
-				"X-Rd-Token": "**************"
+				"X-Rd-Token": "**********"
 			},
 			"body": {
 				"prompt": "a harbour at dawn",
@@ -668,7 +668,7 @@
 				"Content-Type": "application/json"
 			},
 			"body": {
-				"created_at": 1798303404,
+				"created_at": 1798733403,
 				"credit_cost": 0,
 				"balance_cost": 0.1,
 				"output_images": [],
@@ -676,9 +676,1003 @@
 				"output_urls": [],
 				"model": "check_cost",
 				"remaining_credits": 0,
-				"remaining_balance": 0.10399999999999998,
-				"would_use": "balance",
+				"remaining_balance": 0.003999999999999976,
+				"would_use": "blocked",
 				"balance_cost_if_balance": 0.1
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/pricing",
+			"header": {
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"sizes": [
+					16,
+					32,
+					64,
+					128,
+					256
+				],
+				"default_size": 64,
+				"prices": {
+					"generate": {
+						"16": 0.25,
+						"32": 0.5,
+						"64": 0.85,
+						"128": 1.2,
+						"256": 3.0
+					},
+					"revise": {
+						"16": 0.2,
+						"32": 0.35,
+						"64": 0.65,
+						"128": 0.9,
+						"256": 1.5
+					},
+					"animate": {
+						"16": 0.15,
+						"32": 0.25,
+						"64": 0.35,
+						"128": 0.5,
+						"256": 1.0
+					},
+					"split": {
+						"16": 0.1,
+						"32": 0.1,
+						"64": 0.15,
+						"128": 0.2,
+						"256": 0.25
+					},
+					"rerig": {
+						"16": 0.1,
+						"32": 0.1,
+						"64": 0.15,
+						"128": 0.2,
+						"256": 0.25
+					}
+				},
+				"rig_cost": 0.0,
+				"usage_hints": {
+					"generate": {
+						"16": "heavy",
+						"32": "heavy",
+						"64": "heavy",
+						"128": "heavy",
+						"256": "heavy"
+					},
+					"revise": {
+						"16": "standard",
+						"32": "standard",
+						"64": "heavy",
+						"128": "heavy",
+						"256": "heavy"
+					},
+					"animate": {
+						"16": "standard",
+						"32": "heavy",
+						"64": "standard",
+						"128": "standard",
+						"256": "heavy"
+					},
+					"split": {
+						"16": "light",
+						"32": "light",
+						"64": "light",
+						"128": "light",
+						"256": "light"
+					},
+					"rerig": {
+						"16": "standard",
+						"32": "standard",
+						"64": "standard",
+						"128": "standard",
+						"256": "standard"
+					}
+				},
+				"styles": [
+					{
+						"id": "rd_lowpoly__detailed",
+						"name": "Detailed",
+						"description": "Free-form low-poly shapes (boxes, cylinders, spheres, extrusions) with hand-painted pixel textures.",
+						"appearance": "complex",
+						"tier": "standard",
+						"prices": {
+							"generate": {
+								"16": 0.25,
+								"32": 0.5,
+								"64": 0.85,
+								"128": 1.2,
+								"256": 3.0
+							},
+							"revise": {
+								"16": 0.2,
+								"32": 0.35,
+								"64": 0.65,
+								"128": 0.9,
+								"256": 1.5
+							},
+							"animate": {
+								"16": 0.15,
+								"32": 0.25,
+								"64": 0.35,
+								"128": 0.5,
+								"256": 1.0
+							},
+							"split": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.15,
+								"128": 0.2,
+								"256": 0.25
+							},
+							"rerig": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.15,
+								"128": 0.2,
+								"256": 0.25
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": false,
+						"usage_hint": "heavy",
+						"usage_hints": {
+							"generate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"revise": {
+								"16": "standard",
+								"32": "standard",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"animate": {
+								"16": "standard",
+								"32": "heavy",
+								"64": "standard",
+								"128": "standard",
+								"256": "heavy"
+							},
+							"split": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"rerig": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							}
+						}
+					},
+					{
+						"id": "rd_lowpoly__blocky",
+						"name": "Blocky",
+						"description": "Built only from boxes, like a Minecraft model. Detail comes from the textures. Best for Blockbench and Minecraft.",
+						"appearance": "blocky",
+						"tier": "standard",
+						"prices": {
+							"generate": {
+								"16": 0.25,
+								"32": 0.5,
+								"64": 0.85,
+								"128": 1.2,
+								"256": 3.0
+							},
+							"revise": {
+								"16": 0.2,
+								"32": 0.35,
+								"64": 0.65,
+								"128": 0.9,
+								"256": 1.5
+							},
+							"animate": {
+								"16": 0.15,
+								"32": 0.25,
+								"64": 0.35,
+								"128": 0.5,
+								"256": 1.0
+							},
+							"split": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.15,
+								"128": 0.2,
+								"256": 0.25
+							},
+							"rerig": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.15,
+								"128": 0.2,
+								"256": 0.25
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": false,
+						"usage_hint": "heavy",
+						"usage_hints": {
+							"generate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"revise": {
+								"16": "standard",
+								"32": "standard",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"animate": {
+								"16": "standard",
+								"32": "heavy",
+								"64": "standard",
+								"128": "standard",
+								"256": "heavy"
+							},
+							"split": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"rerig": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							}
+						}
+					},
+					{
+						"id": "rd_lowpoly__detailed_lite",
+						"name": "Detailed Lite",
+						"description": "Detailed at a fraction of the price, built by a lighter model: simpler shapes and textures. Great for props, drafts and trying ideas.",
+						"appearance": "complex",
+						"tier": "lite",
+						"prices": {
+							"generate": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.1,
+								"128": 0.1,
+								"256": 0.1
+							},
+							"revise": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"animate": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"split": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"rerig": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": false,
+						"usage_hint": "standard",
+						"usage_hints": {
+							"generate": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							},
+							"revise": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "standard",
+								"256": "light"
+							},
+							"animate": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"split": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"rerig": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							}
+						}
+					},
+					{
+						"id": "rd_lowpoly__blocky_lite",
+						"name": "Blocky Lite",
+						"description": "Blocky at a fraction of the price, built by a lighter model: simpler builds. Great for props, drafts and trying ideas.",
+						"appearance": "blocky",
+						"tier": "lite",
+						"prices": {
+							"generate": {
+								"16": 0.1,
+								"32": 0.1,
+								"64": 0.1,
+								"128": 0.1,
+								"256": 0.1
+							},
+							"revise": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"animate": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"split": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							},
+							"rerig": {
+								"16": 0.08,
+								"32": 0.08,
+								"64": 0.08,
+								"128": 0.08,
+								"256": 0.08
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": false,
+						"usage_hint": "standard",
+						"usage_hints": {
+							"generate": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							},
+							"revise": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "standard",
+								"256": "light"
+							},
+							"animate": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"split": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"rerig": {
+								"16": "standard",
+								"32": "standard",
+								"64": "standard",
+								"128": "standard",
+								"256": "standard"
+							}
+						}
+					},
+					{
+						"id": "rd_lowpoly__scene_detailed",
+						"name": "Scene Detailed",
+						"description": "A whole environment as a game-ready kit: modular tiles that snap together (terrain, floors, walls, stairs, caves) plus objects to fill it. Walk or fly through it, extend it, populate it.",
+						"appearance": "complex",
+						"tier": "scene",
+						"prices": {
+							"generate": {
+								"16": 4.0,
+								"32": 4.0,
+								"64": 4.0,
+								"128": 4.0,
+								"256": 4.0
+							},
+							"extend": {
+								"16": 1.5,
+								"32": 1.5,
+								"64": 1.5,
+								"128": 1.5,
+								"256": 1.5
+							},
+							"populate": {
+								"16": 2.5,
+								"32": 2.5,
+								"64": 2.5,
+								"128": 2.5,
+								"256": 2.5
+							},
+							"edit": {
+								"16": 0.3,
+								"32": 0.3,
+								"64": 0.3,
+								"128": 0.3,
+								"256": 0.3
+							},
+							"animate": {
+								"16": 0.5,
+								"32": 0.5,
+								"64": 0.5,
+								"128": 0.5,
+								"256": 0.5
+							},
+							"split": {
+								"16": 0.0,
+								"32": 0.0,
+								"64": 0.0,
+								"128": 0.0,
+								"256": 0.0
+							},
+							"remove": {
+								"16": 0.0,
+								"32": 0.0,
+								"64": 0.0,
+								"128": 0.0,
+								"256": 0.0
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": true,
+						"usage_hint": "heavy",
+						"usage_hints": {
+							"generate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"extend": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"populate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"edit": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"animate": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"split": {
+								"16": null,
+								"32": null,
+								"64": null,
+								"128": null,
+								"256": null
+							},
+							"remove": {
+								"16": null,
+								"32": null,
+								"64": null,
+								"128": null,
+								"256": null
+							}
+						}
+					},
+					{
+						"id": "rd_lowpoly__scene_blocky",
+						"name": "Scene Blocky",
+						"description": "A whole environment as a kit of blocky, Minecraft-style tiles that snap together, plus objects to fill it. Walk or fly through it, extend it, populate it.",
+						"appearance": "blocky",
+						"tier": "scene",
+						"prices": {
+							"generate": {
+								"16": 4.0,
+								"32": 4.0,
+								"64": 4.0,
+								"128": 4.0,
+								"256": 4.0
+							},
+							"extend": {
+								"16": 1.5,
+								"32": 1.5,
+								"64": 1.5,
+								"128": 1.5,
+								"256": 1.5
+							},
+							"populate": {
+								"16": 2.5,
+								"32": 2.5,
+								"64": 2.5,
+								"128": 2.5,
+								"256": 2.5
+							},
+							"edit": {
+								"16": 0.3,
+								"32": 0.3,
+								"64": 0.3,
+								"128": 0.3,
+								"256": 0.3
+							},
+							"animate": {
+								"16": 0.5,
+								"32": 0.5,
+								"64": 0.5,
+								"128": 0.5,
+								"256": 0.5
+							},
+							"split": {
+								"16": 0.0,
+								"32": 0.0,
+								"64": 0.0,
+								"128": 0.0,
+								"256": 0.0
+							},
+							"remove": {
+								"16": 0.0,
+								"32": 0.0,
+								"64": 0.0,
+								"128": 0.0,
+								"256": 0.0
+							}
+						},
+						"banner_text": null,
+						"banner_color": null,
+						"show_new_badge": true,
+						"usage_hint": "heavy",
+						"usage_hints": {
+							"generate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"extend": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"populate": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"edit": {
+								"16": "heavy",
+								"32": "heavy",
+								"64": "heavy",
+								"128": "heavy",
+								"256": "heavy"
+							},
+							"animate": {
+								"16": "light",
+								"32": "light",
+								"64": "light",
+								"128": "light",
+								"256": "light"
+							},
+							"split": {
+								"16": null,
+								"32": null,
+								"64": null,
+								"128": null,
+								"256": null
+							},
+							"remove": {
+								"16": null,
+								"32": null,
+								"64": null,
+								"128": null,
+								"256": null
+							}
+						}
+					}
+				],
+				"prompt_max": 250,
+				"max_reference_images": 4,
+				"export_targets": [
+					{
+						"id": "godot",
+						"name": "Godot",
+						"group": "Game engines",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "unity",
+						"name": "Unity",
+						"group": "Game engines",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "unreal",
+						"name": "Unreal",
+						"group": "Game engines",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "web",
+						"name": "Web / three.js",
+						"group": "Game engines",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "blender",
+						"name": "Blender",
+						"group": "Modeling tools",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "blockbench",
+						"name": "Blockbench",
+						"group": "Modeling tools",
+						"extension": "bbmodel",
+						"needs_animation": false
+					},
+					{
+						"id": "obj",
+						"name": "Other 3D apps (OBJ)",
+						"group": "Modeling tools",
+						"extension": "zip",
+						"needs_animation": false
+					},
+					{
+						"id": "minecraft",
+						"name": "Minecraft Java",
+						"group": "Minecraft",
+						"extension": "zip",
+						"needs_animation": false
+					},
+					{
+						"id": "atlas",
+						"name": "Texture atlas",
+						"group": "Images",
+						"extension": "png",
+						"needs_animation": false
+					},
+					{
+						"id": "turntable",
+						"name": "Turntable sprite sheet",
+						"group": "Images",
+						"extension": "png",
+						"needs_animation": false
+					},
+					{
+						"id": "axis_views",
+						"name": "Axis views (6 PNGs, 1px per texel)",
+						"group": "Images",
+						"extension": "zip",
+						"needs_animation": false
+					},
+					{
+						"id": "gif",
+						"name": "Animation GIF",
+						"group": "Images",
+						"extension": "gif",
+						"needs_animation": true
+					},
+					{
+						"id": "sheet",
+						"name": "Animation sprite sheet",
+						"group": "Images",
+						"extension": "png",
+						"needs_animation": true
+					},
+					{
+						"id": "mp4",
+						"name": "Animation video (MP4, 1024px)",
+						"group": "Images",
+						"extension": "mp4",
+						"needs_animation": true
+					}
+				],
+				"scene_export_targets": [
+					{
+						"id": "kit",
+						"name": "Game-ready kit",
+						"group": "Scene",
+						"extension": "zip",
+						"needs_animation": false
+					},
+					{
+						"id": "kit_pack",
+						"name": "Kit rules and objects",
+						"group": "Scene",
+						"extension": "zip",
+						"needs_animation": false
+					},
+					{
+						"id": "level",
+						"name": "Example level",
+						"group": "Scene",
+						"extension": "glb",
+						"needs_animation": false
+					},
+					{
+						"id": "tile_sheet",
+						"name": "Tile sheet",
+						"group": "Scene",
+						"extension": "png",
+						"needs_animation": false
+					},
+					{
+						"id": "objects_sheet",
+						"name": "Objects sheet",
+						"group": "Scene",
+						"extension": "png",
+						"needs_animation": false
+					}
+				]
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "POST",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/size",
+			"header": {
+				"Content-Type": "application/json",
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			},
+			"body": {
+				"prompt": "a harbour at dawn"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"size": 256,
+				"source": "jev",
+				"confidence": 0.82,
+				"price": 3.0
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "POST",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/estimate",
+			"header": {
+				"Content-Type": "application/json",
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			},
+			"body": {
+				"operation": "generate",
+				"prompt": "a harbour at dawn",
+				"style": "rd_lowpoly__detailed"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"operation": "generate",
+				"size": 256,
+				"size_source": "auto",
+				"cost": 3.0,
+				"includes_rig": false,
+				"usage_hint": "heavy",
+				"would_use": "blocked",
+				"balance_cost_if_balance": 3.0
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "POST",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/estimate",
+			"header": {
+				"Content-Type": "application/json",
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			},
+			"body": {
+				"operation": "generate",
+				"prompt": "a harbour at dawn",
+				"style": "rd_lowpoly__blocky_lite"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"operation": "generate",
+				"size": 256,
+				"size_source": "auto",
+				"cost": 0.1,
+				"includes_rig": false,
+				"usage_hint": "standard",
+				"would_use": "blocked",
+				"balance_cost_if_balance": 0.1
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "POST",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/estimate",
+			"header": {
+				"Content-Type": "application/json",
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			},
+			"body": {
+				"operation": "generate",
+				"size": 256,
+				"prompt": "a harbour at dawn"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"operation": "generate",
+				"size": 256,
+				"size_source": "manual",
+				"cost": 3.0,
+				"includes_rig": false,
+				"usage_hint": "heavy",
+				"would_use": "blocked",
+				"balance_cost_if_balance": 3.0
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/assets?before_id=00000000-0000-4000-8000-000000000000&limit=1",
+			"header": {
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"items": [],
+				"next_before_id": null
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/assets/00000000-0000-4000-8000-000000000000",
+			"header": {
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			}
+		},
+		"response": {
+			"statusCode": 404,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"detail": {
+					"code": "lowpoly_asset_not_found",
+					"message": "The requested 3D model does not exist."
+				}
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "GET",
+			"url": "https://api.retrodiffusion.ai/v1/lowpoly/tasks/00000000-0000-4000-8000-000000000000",
+			"header": {
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			}
+		},
+		"response": {
+			"statusCode": 404,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"detail": {
+					"code": "lowpoly_task_not_found",
+					"message": "The requested 3D job does not exist."
+				}
 			}
 		}
 	}

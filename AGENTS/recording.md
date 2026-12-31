@@ -10,6 +10,10 @@ and writes them to `api/interactions.json` afresh:
 | the balance read | the prepaid balance, and what is left of the daily free claim |
 | a price asked (`check_cost`) | what a picture would take, and from what it would be paid |
 | a request read again (`GetInferenceRequest`) | what is kept of a generation for 24 hours, with a fresh link to each output |
+| low-poly prices read (`GetLowPolyPricing`) | what a 3D model takes by size and style, the limits, and what a model exports as |
+| a size and three prices asked (`SuggestLowPolySize`, `EstimateLowPolyCost`) | the size a prompt asks for, and what a model would take in a standard style, in a Lite one and at a size named |
+| the account's models listed, older than none (`ListLowPolyModels`) | that there is a list: it is asked for what is older than a model there is not, so nothing of the account's is in it |
+| a model and a job there are not (`GetLowPolyModel`, `GetLowPolyJob`) | the error each is answered with |
 
 The request read again is one of the key's own account, not a day old, so
 `RETRO_DIFFUSION_REQUEST_ID` names it. Where that is not set, the call is not
