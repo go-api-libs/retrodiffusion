@@ -781,13 +781,56 @@
             "$ref": "#/components/schemas/ToolID"
           },
           "balance_cost": {
-            "type": "number"
+            "type": "number",
+            "format": "double",
+            "example": 0.12
           },
           "credit_cost": {
-            "type": "number"
+            "type": "number",
+            "example": 14
           },
           "estimate_seconds": {
-            "type": "number"
+            "type": "number",
+            "example": 150
+          },
+          "scheduled_region_summary": {
+            "type": "null"
+          },
+          "region_plan": {
+            "type": "null"
+          },
+          "would_use": {
+            "description": "What running the tool would be paid from, or blocked where nothing covers it.",
+            "type": "string",
+            "example": "blocked"
+          },
+          "balance_cost_if_balance": {
+            "type": "number",
+            "format": "double",
+            "example": 0.12
+          },
+          "toolId": {
+            "type": "string",
+            "example": "inpainting"
+          },
+          "balanceCost": {
+            "type": "number",
+            "format": "double",
+            "example": 0.12
+          },
+          "creditCost": {
+            "type": "integer",
+            "example": 14
+          },
+          "estimateSeconds": {
+            "type": "integer",
+            "example": 150
+          },
+          "scheduledRegionSummary": {
+            "type": "null"
+          },
+          "regionPlan": {
+            "type": "null"
           }
         }
       },
@@ -796,21 +839,24 @@
         "properties": {
           "input_image": {
             "description": "Raw base64 or data:image/...;base64 data URI",
-            "type": "string"
+            "type": "string",
+            "example": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR4nGKx6bFhIAUwwRijGkY1DD8NgAEAV6UBJ8DdEVQAAAAASUVORK5CYII="
           },
           "custom_id": {
             "description": "For correlating runs with your queue (not idempotency key)",
             "type": "string"
           },
           "prompt": {
-            "type": "string"
+            "type": "string",
+            "example": "a harbour at dawn"
           },
           "seed": {
             "type": "integer"
           },
           "mask_image": {
             "description": "For inpainting. RGBA PNG preferred: alpha 0 protects, alpha >12 selects. Grayscale also accepted.",
-            "type": "string"
+            "type": "string",
+            "example": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFElEQVR4nGJiIBGMahjVMIw1AAYANyAAITTSrPQAAAAASUVORK5CYII="
           },
           "soft_inpaint": {
             "type": "boolean"
@@ -2594,7 +2640,8 @@
           "k_centroid_downscale",
           "pixel_correction",
           "rotate"
-        ]
+        ],
+        "example": "inpainting"
       },
       "UpdateStyleRequest": {
         "description": "What to change of a style; what is left out stays.",

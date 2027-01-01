@@ -4767,6 +4767,20 @@ func TestClient_Interactions(t *testing.T) {
 		apitest.DecodedAsSent(t, "CreateInference", out, last.Body, jsonOpts)
 	}
 
+	if out, err := c.EstimateEditToolCost(ctx, "inpainting", EditToolRequest{
+		InputImage: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR4nGKx6bFhIAUwwRijGkY1DD8NgAEAV6UBJ8DdEVQAAAAASUVORK5CYII=",
+		Prompt:     "a harbour at dawn",
+		MaskImage:  "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFElEQVR4nGJiIBGMahjVMIw1AAYANyAAITTSrPQAAAAASUVORK5CYII=",
+	}); err != nil {
+		t.Fatalf("EstimateEditToolCost: %v", err)
+	} else {
+		apitest.DecodedAsSent(t, "EstimateEditToolCost", out, last.Body, jsonOpts)
+
+		if out != nil && out.unknownEnum() {
+			t.Errorf("EstimateEditToolCost: holds a value of an enum the specification does not list")
+		}
+	}
+
 	if out, err := c.GetLowPolyPricing(ctx); err != nil {
 		t.Fatalf("GetLowPolyPricing: %v", err)
 	} else {

@@ -4,8 +4,13 @@ package retrodiffusion
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json/jsontext"
 	"encoding/json/v2"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/png"
 	"io"
 	"net/http"
 	"os"
@@ -69,6 +74,15 @@ func TestRecord(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// what painting inside a mask would take, which paints nothing
+	if _, err := c.EstimateEditToolCost(ctx, ToolIDInpainting, EditToolRequest{
+		InputImage: square(t, color.NRGBA{R: 0x3c, G: 0x8c, B: 0x3c, A: 0xff}),
+		MaskImage:  square(t, color.NRGBA{A: 0xff}),
+		Prompt:     prompt,
+	}); err != nil {
+		t.Fatal(err)
+	}
+
 	recordLowPoly(t, c)
 
 	id := os.Getenv(requestIDEnv)
@@ -94,6 +108,21 @@ func TestRecord(t *testing.T) {
 	} else if len(got.Outputs) == 0 {
 		t.Error("the request has no outputs, and an empty list says nothing of what one holds: read one not a day old")
 	}
+}
+
+// square is a small picture of one colour, as a tool is sent one: nobody's, so it may be recorded.
+func square(t *testing.T, c color.NRGBA) string {
+	t.Helper()
+
+	img := image.NewNRGBA(image.Rect(0, 0, 16, 16))
+	draw.Draw(img, img.Rect, image.NewUniform(c), image.Point{}, draw.Src)
+
+	var out bytes.Buffer
+	if err := png.Encode(&out, img); err != nil {
+		t.Fatal(err)
+	}
+
+	return base64.StdEncoding.EncodeToString(out.Bytes())
 }
 
 // noSuch is the id of no model and of no job.
@@ -159,7 +188,7 @@ func forgetFree(t *testing.T) {
 		}
 
 		switch ia.Request.URL.Path {
-		case "/v1/lowpoly/estimate", "/v1/lowpoly/size":
+		case "/v1/lowpoly/estimate", "/v1/lowpoly/size", "/v1/edit/tools/inpainting/estimate":
 			return true
 		}
 
