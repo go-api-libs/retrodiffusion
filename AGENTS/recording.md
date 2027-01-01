@@ -9,6 +9,7 @@ and writes them to `api/interactions.json` afresh:
 | the styles listed | every style there is, with the sizes it draws |
 | the balance read | the prepaid balance, and what is left of the daily free claim |
 | a price asked (`check_cost`) | what a picture would take, and from what it would be paid |
+| a tool's price asked (`EstimateEditToolCost`) | what painting inside a mask would take, and from what it would be paid |
 | a request read again (`GetInferenceRequest`) | what is kept of a generation for 24 hours, with a fresh link to each output |
 | low-poly prices read (`GetLowPolyPricing`) | what a 3D model takes by size and style, the limits, and what a model exports as |
 | a size and three prices asked (`SuggestLowPolySize`, `EstimateLowPolyCost`) | the size a prompt asks for, and what a model would take in a standard style, in a Lite one and at a size named |

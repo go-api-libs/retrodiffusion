@@ -290,6 +290,26 @@
 						"example_prompt": "Example: A cool corgi wearing sunglasses and a party hat, sitting in a field with flowers"
 					},
 					{
+						"prompt_style": "rd_plus__default",
+						"name": "Default",
+						"description": "Clean pixel art style with bold colors and outlines",
+						"group_id": "RD Plus",
+						"required_model": "rd_plus",
+						"required_tab": "tab:image",
+						"min_width": 64,
+						"max_width": 384,
+						"min_height": 64,
+						"max_height": 384,
+						"max_number_of_images": 16,
+						"require_input_image": null,
+						"prompt_requirement": null,
+						"supports_reference_images": false,
+						"supports_frames_duration": false,
+						"supports_last_frame_image": false,
+						"supports_loop_animation": false,
+						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
+					},
+					{
 						"prompt_style": "rd_core__default",
 						"name": "Default",
 						"description": "Clean modern pixel art style model that allows multiple reference images and extremely detailed prompting.",
@@ -324,26 +344,6 @@
 						"require_input_image": null,
 						"prompt_requirement": null,
 						"supports_reference_images": true,
-						"supports_frames_duration": false,
-						"supports_last_frame_image": false,
-						"supports_loop_animation": false,
-						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
-					},
-					{
-						"prompt_style": "rd_plus__default",
-						"name": "Default",
-						"description": "Clean pixel art style with bold colors and outlines",
-						"group_id": "RD Plus",
-						"required_model": "rd_plus",
-						"required_tab": "tab:image",
-						"min_width": 64,
-						"max_width": 384,
-						"min_height": 64,
-						"max_height": 384,
-						"max_number_of_images": 16,
-						"require_input_image": null,
-						"prompt_requirement": null,
-						"supports_reference_images": false,
 						"supports_frames_duration": false,
 						"supports_last_frame_image": false,
 						"supports_loop_animation": false,
@@ -450,11 +450,11 @@
 						"example_prompt": "Example: A raven standing on a branch with appalachian forests and mountains in the background"
 					},
 					{
-						"prompt_style": "rd_lite__painterly",
+						"prompt_style": "rd_core__painterly",
 						"name": "Painterly",
 						"description": "Almost brush-like style with minimal outlines or anti-aliasing. Clean vibrant color palettes and beautiful details",
-						"group_id": "RD Lite",
-						"required_model": "rd_lite",
+						"group_id": "RD Core",
+						"required_model": "rd_core",
 						"required_tab": "tab:image",
 						"min_width": 16,
 						"max_width": 512,
@@ -608,16 +608,20 @@
 				"usage": {
 					"free": {
 						"enabled": true,
-						"units_left_pct": 33,
+						"units_left_pct": 67,
 						"grants": [
 							{
 								"expires_at": "2027-01-03T15:58:35.267575+00:00",
+								"left_pct": 100
+							},
+							{
+								"expires_at": "2027-01-04T01:53:03.313209+00:00",
 								"left_pct": 100
 							}
 						],
 						"can_claim": false,
 						"claim_reason": "free_claim_already_today",
-						"next_claim_at": "2027-01-01T00:00:00+00:00",
+						"next_claim_at": "2027-01-02T00:00:00+00:00",
 						"free_claim_example": {
 							"model": "RD Lite",
 							"images": 5
@@ -668,7 +672,7 @@
 				"Content-Type": "application/json"
 			},
 			"body": {
-				"created_at": 1798733403,
+				"created_at": 1798774972,
 				"credit_cost": 0,
 				"balance_cost": 0.1,
 				"output_images": [],
@@ -679,6 +683,44 @@
 				"remaining_balance": 0.003999999999999976,
 				"would_use": "blocked",
 				"balance_cost_if_balance": 0.1
+			}
+		}
+	},
+	{
+		"request": {
+			"method": "POST",
+			"url": "https://api.retrodiffusion.ai/v1/edit/tools/inpainting/estimate",
+			"header": {
+				"Content-Type": "application/json",
+				"User-Agent": "Retro Diffusion API",
+				"X-Rd-Token": "**********"
+			},
+			"body": {
+				"input_image": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR4nGKx6bFhIAUwwRijGkY1DD8NgAEAV6UBJ8DdEVQAAAAASUVORK5CYII=",
+				"prompt": "a harbour at dawn",
+				"mask_image": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFElEQVR4nGJiIBGMahjVMIw1AAYANyAAITTSrPQAAAAASUVORK5CYII="
+			}
+		},
+		"response": {
+			"statusCode": 200,
+			"header": {
+				"Content-Type": "application/json"
+			},
+			"body": {
+				"tool_id": "inpainting",
+				"balance_cost": 0.12,
+				"credit_cost": 14,
+				"estimate_seconds": 150,
+				"scheduled_region_summary": null,
+				"region_plan": null,
+				"would_use": "blocked",
+				"balance_cost_if_balance": 0.12,
+				"toolId": "inpainting",
+				"balanceCost": 0.12,
+				"creditCost": 14,
+				"estimateSeconds": 150,
+				"scheduledRegionSummary": null,
+				"regionPlan": null
 			}
 		}
 	},
@@ -1511,7 +1553,7 @@
 			"body": {
 				"size": 256,
 				"source": "jev",
-				"confidence": 0.82,
+				"confidence": 0.84,
 				"price": 3.0
 			}
 		}

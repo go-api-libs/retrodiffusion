@@ -208,10 +208,21 @@ type DeleteUserStyleOkJSONResponse struct {
 
 // EditToolEstimate defines a model
 type EditToolEstimate struct {
-	ToolID          ToolID  `json:"tool_id,omitzero"`
-	BalanceCost     float64 `json:"balance_cost,omitzero"`
-	CreditCost      float64 `json:"credit_cost,omitzero"`
-	EstimateSeconds float64 `json:"estimate_seconds,omitzero"`
+	ToolID                 ToolID    `json:"tool_id,omitzero"`
+	BalanceCost            float64   `json:"balance_cost,omitzero"`
+	CreditCost             float64   `json:"credit_cost,omitzero"`
+	EstimateSeconds        float64   `json:"estimate_seconds,omitzero"`
+	ScheduledRegionSummary *struct{} `json:"scheduled_region_summary,omitzero"`
+	RegionPlan             *struct{} `json:"region_plan,omitzero"`
+	// What running the tool would be paid from, or blocked where nothing covers it.
+	WouldUse                string    `json:"would_use,omitzero"`
+	BalanceCostIfBalance    float64   `json:"balance_cost_if_balance,omitzero"`
+	ToolID2                 string    `json:"toolId,omitzero"`
+	BalanceCost2            float64   `json:"balanceCost,omitzero"`
+	CreditCost2             int       `json:"creditCost,omitzero"`
+	EstimateSeconds2        int       `json:"estimateSeconds,omitzero"`
+	ScheduledRegionSummary2 *struct{} `json:"scheduledRegionSummary,omitzero"`
+	RegionPlan2             *struct{} `json:"regionPlan,omitzero"`
 }
 
 // unknownEnum reports whether v holds a value of an enum the specification does not list, a response debug mode
